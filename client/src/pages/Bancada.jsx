@@ -66,7 +66,7 @@ export default function Bancada() {
   if (!b || !cfg) {
     return error
       ? <div className="alert error">{error}</div>
-      : <div className="card" style={{ textAlign: 'center', padding: '40px 24px' }}><span className="spinner" /></div>;
+      : <div className="card nav-carregando" role="status"><span className="spinner" aria-hidden="true" /> <span>Carregando…</span></div>;
   }
 
   const n = cfg.compradores.length * cfg.perfis.length * cfg.reps;
@@ -145,7 +145,7 @@ export default function Bancada() {
           <button className="btn btn-outline" disabled={!b.linhas.length} onClick={() => baixar('md')}>Baixar relatório (.md)</button>
           <button className="btn btn-outline" disabled={!b.linhas.length} onClick={() => baixar('json')}>Baixar dados (.json)</button>
         </div>
-        {b.status && <div className="alert bancada-status">{b.rodando && <span className="spinner spinner-sm" />} {b.status}</div>}
+        {b.status && <div className="alert bancada-status">{b.rodando && <span className="spinner spinner-sm" aria-hidden="true" />} {b.status}</div>}
       </div>
 
       {!b.linhas.length ? (

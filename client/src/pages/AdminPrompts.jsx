@@ -140,7 +140,7 @@ export default function AdminPrompts() {
       {aviso && <div className="alert">{aviso}</div>}
 
       {!st ? (
-        <div className="card" style={{ textAlign: 'center', padding: '40px 24px' }}><span className="spinner" /></div>
+        <div className="card nav-carregando" role="status"><span className="spinner" aria-hidden="true" /> <span>Carregando…</span></div>
       ) : (
         <>
           <div className="card">

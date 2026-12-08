@@ -52,7 +52,7 @@ export default function Equipe() {
         </div>
       )}
 
-      {!dados && !error && <div className="card" style={{ textAlign: 'center', padding: '40px 24px' }}><span className="spinner" /></div>}
+      {!dados && !error && <div className="card nav-carregando" role="status"><span className="spinner" aria-hidden="true" /> <span>Carregando os dados da equipe…</span></div>}
 
       {semDados && (
         <div className="card eq-vazio">

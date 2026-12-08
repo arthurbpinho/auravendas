@@ -1,0 +1,169 @@
+/* Lote preparo_material (08/12/2026): Preparação (/compradores/:id) e
+   Material (/material/playbook, /material/portfolio). Só tokens de index.css. */
+
+/* ── Comum ─────────────────────────────────────────────── */
+.carregando {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 40px 24px; color: var(--ink-soft); font-size: 15px;
+}
+.prep-pagina .prep-aba,
+.material-trocar .prep-aba { min-height: 44px; display: inline-flex; align-items: center; }
+.material-trocar .prep-aba { text-decoration: none; }
+.material-trocar .prep-aba:hover { text-decoration: none; }
+
+/* ── Preparação ────────────────────────────────────────── */
+.prep-previa {
+  max-width: 860px; margin: 0 0 22px; padding: 18px 22px; border-radius: var(--radius-lg);
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--aura);
+}
+.prep-previa h3 {
+  margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--aura-ink);
+}
+.prep-previa-bolha {
+  display: inline-block; max-width: 640px; padding: 12px 16px; border-radius: 4px 14px 14px 14px;
+  background: var(--mint); color: var(--ink); font-size: 16px; line-height: 1.6; white-space: pre-wrap;
+}
+.prep-previa p { margin: 10px 0 0; font-size: 14px; color: var(--ink-soft); }
+
+.prep-grade { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; align-items: start; }
+.prep-principal { min-width: 0; }
+.prep-conteudo { font-size: 16px; }
+.prep-conteudo:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.prep-lado {
+  position: sticky; top: 24px; padding: 20px 20px 18px; border-radius: var(--radius-lg);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+}
+.prep-lado h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; color: var(--ink); }
+.prep-lado h4 {
+  margin: 16px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--aura-ink);
+}
+.prep-lado-sub { margin: 0 0 12px; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+.prep-criterios { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.prep-criterios li::marker { color: var(--aura-ink); font-weight: 800; }
+.prep-etapas { list-style: disc; }
+.prep-lado-link {
+  margin-top: 14px; min-height: 44px; padding: 0; background: none; border: none; font: inherit; font-size: 14px;
+  font-weight: 700; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left;
+}
+[data-theme="dark"] .prep-lado-link { color: var(--aura-ink); }
+
+.prep-antes {
+  display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: flex-start;
+  margin: 22px 0 0; padding: 20px 24px; border-radius: var(--radius-lg); background: var(--mint); border: 1px solid var(--mint-2);
+}
+.prep-antes .sr-titulo {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.prep-antes .prep-modo p { font-size: 15px; line-height: 1.55; }
+.prep-pagina .seg button { min-height: 44px; padding: 8px 18px; font-size: 14.5px; }
+.prep-exemplo { flex: 0 1 300px; display: grid; gap: 8px; }
+.prep-exemplo p { margin: 0; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+.prep-exemplo-btn {
+  min-height: 44px; background: transparent; color: var(--brand); border: 1px solid var(--line-strong); justify-self: start;
+}
+.prep-exemplo-btn:hover:not(:disabled) { background: var(--surface); border-color: var(--brand); }
+[data-theme="dark"] .prep-exemplo-btn { color: var(--aura-ink); }
+
+/* Barra de começar: presa ao pé da tela enquanto se lê. Se outro lote criar
+   uma barra inferior no celular, ele pode definir --ux-barra-inferior. */
+.prep-barra {
+  position: sticky; bottom: var(--ux-barra-inferior, 0px); z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px;
+  margin: 18px 0 32px; padding: 14px 20px; padding-bottom: max(14px, env(safe-area-inset-bottom));
+  border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--shadow-lg);
+}
+.prep-barra-regras { flex: 1 1 320px; margin: 0; font-size: 14px; font-weight: 600; color: var(--ink-soft); line-height: 1.5; }
+.prep-barra-aviso { flex: 1 1 100%; margin: 0; font-size: 14px; color: var(--warn); font-weight: 600; }
+.prep-barra .alert { flex: 1 1 100%; margin: 0; }
+.prep-comecar { min-height: 48px; }
+
+@media (max-width: 900px) {
+  .prep-grade { grid-template-columns: 1fr; gap: 14px; }
+  /* No celular os critérios vêm antes do texto longo, em linha compacta. */
+  .prep-lado { order: -1; position: static; padding: 14px 16px; }
+  .prep-lado-sub { margin-bottom: 8px; }
+  .prep-criterios { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; font-size: 13px; }
+  .prep-criterios li {
+    padding: 4px 10px; border-radius: 999px; background: var(--mint); border: 1px solid var(--mint-2);
+  }
+  .prep-lado-link { margin-top: 6px; }
+}
+@media (max-width: 768px) {
+  .prep-antes { padding: 16px; }
+  .prep-exemplo { flex-basis: 100%; }
+  .prep-barra { margin: 14px -4px 24px; padding: 12px 14px; border-radius: var(--radius); }
+  .prep-barra-regras { font-size: 13px; flex-basis: 100%; }
+  .prep-comecar { width: 100%; }
+}
+
+/* ── Material (playbook e portfólio) ───────────────────── */
+.material-trocar { margin: 0 0 18px; }
+.material-grade { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; align-items: start; }
+.material-lado { position: sticky; top: 24px; display: grid; gap: 16px; max-height: calc(100vh - 48px); overflow-y: auto; }
+
+.material-busca { display: grid; gap: 6px; }
+.material-busca label { margin: 0; font-size: 13px; font-weight: 800; color: var(--ink); }
+.material-busca input { min-height: 44px; }
+.material-achados { padding: 10px 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.achados-total { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.material-achados ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.material-achados li { display: grid; gap: 2px; font-size: 13.5px; line-height: 1.45; }
+.material-achados li span { color: var(--ink-soft); }
+.material-achados a { color: var(--brand); }
+[data-theme="dark"] .material-achados a { color: var(--aura-ink); }
+
+.material-indice { padding: 12px 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.material-indice summary {
+  min-height: 32px; display: flex; align-items: center; cursor: pointer;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--aura-ink);
+}
+.material-indice ol { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.material-indice li a {
+  display: block; padding: 6px 8px; border-radius: var(--radius-sm); font-size: 14px; line-height: 1.4; color: var(--ink); text-decoration: none;
+}
+.material-indice li a:hover { background: var(--mint); text-decoration: none; }
+.material-indice li.nivel-3 a { padding-left: 20px; font-size: 13.5px; color: var(--ink-soft); }
+
+/* Leitura: letra maior no texto do material. */
+.material-doc .md { font-size: 18px; line-height: 1.7; }
+.material-doc .md-tabela table { font-size: 15px; }
+.material-doc .md [id] { scroll-margin-top: 24px; }
+.md-ancora {
+  margin-left: 8px; color: var(--aura-ink); text-decoration: none; font-weight: 700; opacity: 0;
+  transition: opacity 0.15s;
+}
+.md h3:hover .md-ancora, .md h4:hover .md-ancora, .md h5:hover .md-ancora, .md h6:hover .md-ancora,
+.md-ancora:focus-visible { opacity: 1; }
+@media (hover: none) { .md-ancora { opacity: 0.6; } }
+
+.md-fim-secao { margin: 6px 0 22px; }
+.praticar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px;
+  border-radius: var(--radius); background: var(--mint); border: 1px solid var(--mint-2);
+}
+.praticar-rotulo { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--aura-ink); }
+.praticar-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.praticar-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line-strong); color: var(--brand);
+  font-size: 15px; font-weight: 700; text-decoration: none;
+}
+.praticar-link:hover { border-color: var(--brand); text-decoration: none; }
+[data-theme="dark"] .praticar-link { color: var(--aura-ink); }
+.praticar-fim { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.praticar-fim h4 { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
+.praticar-etapa { display: grid; gap: 6px; margin-bottom: 14px; }
+.praticar-etapa > strong { font-size: 16px; }
+
+@media (max-width: 900px) {
+  .material-grade { grid-template-columns: 1fr; gap: 14px; }
+  .material-lado { position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 768px) {
+  .material-doc .md { font-size: 17px; }
+  .material-doc .md [id] { scroll-margin-top: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-ancora { transition: none; }
+}

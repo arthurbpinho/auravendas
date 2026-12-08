@@ -1,0 +1,100 @@
+/* Lote «historico» (08/12/2026): histórico em cartões por comprador e «Como funciona».
+   Só tokens de index.css; vale para os temas claro e escuro. */
+
+/* ---------- Histórico ---------- */
+.hist-vazio {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  text-align: center; padding: 40px 24px; color: var(--ink-soft);
+}
+.hist-vazio p { margin: 0; font-size: 16px; }
+.hist-vazio[role="status"] { flex-direction: row; justify-content: center; }
+
+.hist-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 8px; }
+
+.hist-filtro {
+  display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius);
+  overflow: hidden; background: var(--surface);
+}
+.hist-filtro button {
+  min-height: 44px; padding: 0 18px; border: 0; background: transparent;
+  color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.hist-filtro button + button { border-left: 1px solid var(--line-strong); }
+.hist-filtro button:hover { background: var(--mint); }
+.hist-filtro button.ativo { background: var(--brand); color: var(--on-brand); }
+.hist-filtro button:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; }
+.hist-filtro button.ativo:focus-visible { outline-color: var(--on-brand); }
+
+.hist-vendedor { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink-soft); }
+.hist-vendedor select {
+  min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 15px;
+}
+
+.hist-contagem { margin: 0 0 16px; font-size: 14px; color: var(--ink-soft); }
+
+.hist-grupos { display: flex; flex-direction: column; gap: 16px; }
+.hist-grupo { padding: 18px 20px; }
+.hist-grupo-topo h3 { margin: 0; font-size: 19px; font-weight: 800; color: var(--ink); }
+.hist-grupo-sub { margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); }
+
+.hist-evolucao {
+  margin: 12px 0 0; padding: 10px 14px; border-radius: var(--radius-sm);
+  background: var(--surface-2); border: 1px solid var(--line);
+}
+.hist-evolucao p { margin: 0; font-size: 15px; color: var(--ink); line-height: 1.5; }
+.hist-evolucao p + p { margin-top: 4px; }
+.hist-evolucao-rotulo { color: var(--ink-soft); }
+.hist-evolucao-notas { font-weight: 800; font-variant-numeric: tabular-nums; }
+.hist-evolucao-dif { color: var(--ink-soft); font-size: 14px; }
+
+.hist-tentativas { list-style: none; margin: 12px 0 0; padding: 0; }
+.hist-tentativa { border-top: 1px solid var(--line); padding: 10px 0; }
+.hist-tentativa:last-child { padding-bottom: 0; }
+
+.hist-tentativa-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  min-height: 44px; color: var(--ink); text-decoration: none; border-radius: var(--radius-sm);
+}
+.hist-tentativa-link:hover .hist-tentativa-titulo { text-decoration: underline; }
+.hist-tentativa-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.hist-tentativa-titulo { font-size: 16px; font-weight: 700; }
+.hist-tentativa-data { font-weight: 400; color: var(--ink-soft); }
+.hist-tentativa-acao { font-size: 15px; font-weight: 700; color: var(--brand); white-space: nowrap; }
+.hist-tentativa-acao::after { content: " →"; }
+
+.hist-tentativa-detalhes {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+  margin: 2px 0 0; font-size: 14px; color: var(--ink-soft);
+}
+.hist-situacao { font-weight: 700; color: var(--ink); }
+.hist-situacao-erro_avaliacao { color: var(--warn); }
+.hist-nota { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .hist-filtro { display: flex; width: 100%; }
+  .hist-filtro button { flex: 1; padding: 0 8px; }
+  .hist-grupo { padding: 16px; }
+}
+
+/* ---------- Como funciona ---------- */
+.cf-comecar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
+  margin: 24px 0 28px;
+}
+.cf-link-exemplo { font-size: 15px; font-weight: 700; color: var(--brand); min-height: 44px; display: inline-flex; align-items: center; }
+.cf-link-exemplo:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: var(--radius-sm); }
+.como-funciona .cj-passos p { font-size: 15px; }
+.como-funciona .cj-demo { scroll-margin-top: 16px; }
+
+.cf-criterios { margin: 28px 0 0; }
+.cf-criterios > summary {
+  display: flex; align-items: baseline; gap: 12px; cursor: pointer; list-style: none;
+  min-height: 44px; padding: 10px 0; font-size: 19px; font-weight: 800; color: var(--ink);
+}
+.cf-criterios > summary::-webkit-details-marker { display: none; }
+.cf-criterios > summary::before { content: "▸"; color: var(--brand); font-size: 16px; }
+.cf-criterios[open] > summary::before { content: "▾"; }
+.cf-criterios > summary small { font-size: 14px; font-weight: 400; color: var(--ink-soft); }
+.cf-criterios > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: var(--radius-sm); }
+.cf-criterios[open] > summary { margin-bottom: 10px; }

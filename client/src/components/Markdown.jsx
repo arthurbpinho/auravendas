@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import RichText from './RichText';
 
 // Markdown de BLOCO, só o que os materiais do pacote usam: títulos (# a ####),
@@ -66,42 +67,121 @@ function blocosDe(text) {
   return blocos;
 }
 
-export default function Markdown({ text, semTituloPrincipal = false }) {
+// ---------------------------------------------------------------------------
+// Endereço por seção: cada título ganha um id gerado do próprio texto, para que
+// o índice, a busca e outras telas possam apontar o trecho (#id).
+// ---------------------------------------------------------------------------
+const TITULO_NIVEL = { h1: 1, h2: 2, h3: 3, h4: 4 };
+
+// Texto sem marcação inline, para id, índice e busca.
+export function textoPuro(t) {
+  return String(t || '').replace(/\*\*|__|[*_`]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim();
+}
+
+// Comparação sem acento e sem caixa.
+export function normalizar(t) {
+  return textoPuro(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+function slug(t) {
+  return normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'secao';
+}
+
+function textoDoBloco(b) {
+  if (b.tipo === 'table') return [b.cab, ...b.corpo].map((r) => r.join(' ')).join(' ');
+  if (b.tipo === 'ul' || b.tipo === 'ol') return b.itens.map((it) => it.texto).join(' ');
+  return b.texto || '';
+}
+
+// Títulos (com id e nível) e, para cada um, o texto da sua seção até o
+// próximo título. Mesma regra de id que o <Markdown ancoras />.
+function mapear(blocos, { semTituloPrincipal = false, prefixo = '' } = {}) {
+  const usados = new Map();
+  const secoes = [];
+  blocos.forEach((b, i) => {
+    const nivel = TITULO_NIVEL[b.tipo];
+    if (!nivel) {
+      if (secoes.length) secoes[secoes.length - 1].texto += ` ${textoPuro(textoDoBloco(b))}`;
+      return;
+    }
+    if (nivel === 1 && semTituloPrincipal) return;
+    const base = `${prefixo}${slug(b.texto)}`;
+    const n = (usados.get(base) || 0) + 1;
+    usados.set(base, n);
+    secoes.push({ indice: i, nivel, titulo: textoPuro(b.texto), id: n === 1 ? base : `${base}-${n}`, texto: '' });
+  });
+  return secoes;
+}
+
+export function titulosDe(text, opcoes) {
+  return mapear(blocosDe(text), opcoes);
+}
+
+export default function Markdown({ text, semTituloPrincipal = false, ancoras = false, prefixo = '', fimDaSecao = null }) {
   const blocos = blocosDe(text);
+  const secoes = ancoras || fimDaSecao ? mapear(blocos, { semTituloPrincipal, prefixo }) : [];
+  const idDoBloco = new Map(secoes.map((s) => [s.indice, s.id]));
+
+  // Onde termina cada seção: no próximo título de nível igual ou maior.
+  const finais = new Map();
+  if (fimDaSecao) {
+    secoes.forEach((s, k) => {
+      const prox = secoes.slice(k + 1).find((o) => o.nivel <= s.nivel);
+      const fim = prox ? prox.indice : blocos.length;
+      const no = fimDaSecao(s);
+      if (!no) return;
+      if (!finais.has(fim)) finais.set(fim, []);
+      finais.get(fim).unshift(<div key={`fim-${s.id}`} className="md-fim-secao">{no}</div>);
+    });
+  }
+
+  function titulo(Tag, b, i) {
+    const id = ancoras ? idDoBloco.get(i) : undefined;
+    return (
+      <Tag key={i} id={id}>
+        <RichText text={b.texto} />
+        {id && <a className="md-ancora" href={`#${id}`} aria-label={`Endereço desta seção: ${textoPuro(b.texto)}`}>#</a>}
+      </Tag>
+    );
+  }
+
+  function bloco(b, i) {
+    if (b.tipo === 'h1') return semTituloPrincipal ? null : titulo('h3', b, i);
+    if (b.tipo === 'h2') return titulo('h4', b, i);
+    if (b.tipo === 'h3') return titulo('h5', b, i);
+    if (b.tipo === 'h4') return titulo('h6', b, i);
+    if (b.tipo === 'code') return <pre key={i} className="md-code"><code>{b.texto}</code></pre>;
+    if (b.tipo === 'table') {
+      return (
+        <div key={i} className="md-tabela">
+          <table>
+            <thead><tr>{b.cab.map((c, j) => <th key={j}><RichText text={c} /></th>)}</tr></thead>
+            <tbody>
+              {b.corpo.map((r, j) => (
+                <tr key={j}>{r.map((c, k) => <td key={k}><RichText text={c} /></td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+    if (b.tipo === 'ul' || b.tipo === 'ol') {
+      const Lista = b.tipo;
+      return (
+        <Lista key={i}>
+          {b.itens.map((it, j) => (
+            <li key={j} className={it.recuo ? 'md-recuo' : ''}><RichText text={it.texto} /></li>
+          ))}
+        </Lista>
+      );
+    }
+    return <p key={i}><RichText text={b.texto} /></p>;
+  }
+
   return (
     <div className="md">
-      {blocos.map((b, i) => {
-        if (b.tipo === 'h1') return semTituloPrincipal ? null : <h3 key={i}><RichText text={b.texto} /></h3>;
-        if (b.tipo === 'h2') return <h4 key={i}><RichText text={b.texto} /></h4>;
-        if (b.tipo === 'h3') return <h5 key={i}><RichText text={b.texto} /></h5>;
-        if (b.tipo === 'h4') return <h6 key={i}><RichText text={b.texto} /></h6>;
-        if (b.tipo === 'code') return <pre key={i} className="md-code"><code>{b.texto}</code></pre>;
-        if (b.tipo === 'table') {
-          return (
-            <div key={i} className="md-tabela">
-              <table>
-                <thead><tr>{b.cab.map((c, j) => <th key={j}><RichText text={c} /></th>)}</tr></thead>
-                <tbody>
-                  {b.corpo.map((r, j) => (
-                    <tr key={j}>{r.map((c, k) => <td key={k}><RichText text={c} /></td>)}</tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          );
-        }
-        if (b.tipo === 'ul' || b.tipo === 'ol') {
-          const Lista = b.tipo;
-          return (
-            <Lista key={i}>
-              {b.itens.map((it, j) => (
-                <li key={j} className={it.recuo ? 'md-recuo' : ''}><RichText text={it.texto} /></li>
-              ))}
-            </Lista>
-          );
-        }
-        return <p key={i}><RichText text={b.texto} /></p>;
-      })}
+      {blocos.map((b, i) => (finais.has(i) ? <Fragment key={i}>{finais.get(i)}{bloco(b, i)}</Fragment> : bloco(b, i)))}
+      {finais.get(blocos.length)}
     </div>
   );
 }

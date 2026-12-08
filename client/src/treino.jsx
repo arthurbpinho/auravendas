@@ -124,11 +124,26 @@ export function Turnos({ sessao, bastidores = false, nomeVendedor = 'Você' }) {
   );
 }
 
+// Contador de trocas, com aviso quando a conversa está perto de encerrar sozinha
+// (o servidor encerra ao chegar no teto do caso).
+function Contador({ sessao }) {
+  const c = sessao.comprador;
+  const n = sessao.trocas;
+  const faltam = sessao.teto ? sessao.teto - n : null;
+  const aviso = sessao.fim || faltam == null || faltam > 2 || faltam < 1 ? ''
+    : faltam === 1 ? 'última mensagem sua' : 'faltam 2 mensagens suas';
+  return (
+    <span className="palco-contador">
+      troca {n} de até {c.maxTrocas}
+      <span className="palco-aviso-fim" role="status">{aviso}</span>
+    </span>
+  );
+}
+
 // Topo do "palco": muda com o canal, como a tela de um telefone ou de uma chamada.
 export function PalcoTopo({ sessao, esperando }) {
   const c = sessao.comprador;
   const n = sessao.trocas;
-  const contador = `troca ${n} de até ${c.maxTrocas}`;
   const ultimaHora = [...(sessao.turnos || [])].reverse().find((t) => t.hora)?.hora;
   if (c.canal === 'whatsapp') {
     const st = sessao.fim ? 'offline' : esperando === 'comprador' ? 'digitando…' : ultimaHora ? `visto por último às ${ultimaHora}` : 'online';
@@ -136,7 +151,7 @@ export function PalcoTopo({ sessao, esperando }) {
       <div className="palco-topo">
         <div className="palco-inicial">{iniciais(c)}</div>
         <div className="palco-t"><strong>{c.nome}</strong><span>{st}</span></div>
-        <span className="palco-contador">{contador}</span>
+        <Contador sessao={sessao} />
       </div>
     );
   }
@@ -146,7 +161,7 @@ export function PalcoTopo({ sessao, esperando }) {
       <div className="palco-topo">
         <div className="palco-inicial">{ICONE_CANAL.telefone}</div>
         <div className="palco-t"><strong>Ligação com {c.nome}</strong><span>{st}</span></div>
-        <span className="palco-contador">{contador}</span>
+        <Contador sessao={sessao} />
       </div>
     );
   }
@@ -158,7 +173,7 @@ export function PalcoTopo({ sessao, esperando }) {
         <strong>{!sessao.fim && <span className="ao-vivo" aria-hidden="true" />}{c.nome}</strong>
         <span>{st}</span>
       </div>
-      <span className="palco-contador">{contador}</span>
+      <Contador sessao={sessao} />
     </div>
   );
 }

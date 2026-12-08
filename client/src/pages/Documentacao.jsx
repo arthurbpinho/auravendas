@@ -37,7 +37,7 @@ export default function Documentacao() {
       </div>
 
       {error && <div className="alert error">{error}</div>}
-      {!d && !error && <div className="card" style={{ textAlign: 'center', padding: '40px 24px' }}><span className="spinner" /></div>}
+      {!d && !error && <div className="card nav-carregando" role="status"><span className="spinner" aria-hidden="true" /> <span>Carregando…</span></div>}
 
       {d && !d.pacote && (
         <div className="card" style={{ color: 'var(--ink-soft)' }}>

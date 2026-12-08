@@ -6,6 +6,30 @@
    As telas do treino ficam em vendas.css, só sobre estes tokens.
    ============================================================ */
 
+/* Fonte Nunito Sans hospedada junto com o site (public/fonts; licença SIL OFL 1.1).
+   Antes vinha do Google Fonts, que recebia o endereço de rede de cada usuário.
+   Arquivos variáveis: um arquivo cobre os pesos 300 a 800. */
+@font-face {
+  font-family: "Nunito Sans"; font-style: normal; font-weight: 300 800; font-display: swap;
+  src: url("/fonts/nunito-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Nunito Sans"; font-style: normal; font-weight: 300 800; font-display: swap;
+  src: url("/fonts/nunito-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Nunito Sans"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("/fonts/nunito-sans-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Nunito Sans"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("/fonts/nunito-sans-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
@@ -14,7 +38,7 @@
   --brand:       #0b5f5c;   /* teal: botões, destaques, barras */
   --brand-hover: #094d4a;
   --aura:        #0abab5;   /* ciano do logo: anel, pontos, detalhes */
-  --aura-ink:    #088480;   /* ciano legível em texto sobre branco (sobrelinhas) */
+  --aura-ink:    #087b78;   /* ciano legível em texto sobre branco e menta (≥ 4,5:1; era #088480) */
   --aura-soft:   #bfedeb;
   --on-brand:    #ffffff;   /* texto sobre --brand */
 
@@ -28,11 +52,12 @@
   --line-strong: #b8cfcc;
   --ink:         #062f2e;
   --ink-soft:    #4a6b69;
-  --ink-faint:   #7d9997;
+  --ink-faint:   #587776;   /* ≥ 4,5:1 sobre branco, --bg e --surface-2 (era #7d9997, 3,05:1) */
+  --line-field:  #7c9997;   /* borda de campo de formulário: ≥ 3:1 sobre --surface */
 
   /* Sinais */
   --success:     #0b7a5f;
-  --warn:        #a86414;
+  --warn:        #9d5d12;   /* ≥ 4,5:1 sobre --warn-tint (era #a86414, 4,12:1) */
   --warn-tint:   rgba(196, 128, 32, 0.12);
   --danger:      #b23b36;
   --danger-tint: rgba(178, 59, 54, 0.08);
@@ -55,7 +80,13 @@
   --shadow-sm: 0 1px 2px rgba(6, 47, 46, 0.05);
   --shadow:    0 1px 3px rgba(6, 47, 46, 0.06), 0 6px 18px rgba(6, 47, 46, 0.05);
   --shadow-lg: 0 18px 50px rgba(6, 47, 46, 0.18);
-  --ring:      0 0 0 3px rgba(10, 186, 181, 0.28);
+  /* Foco do teclado: cor sólida, ≥ 3:1 contra o fundo. --ring é a versão em
+     sombra (anel com folga) para quem não usa outline. */
+  --focus:     var(--brand);
+  --ring:      0 0 0 2px var(--surface), 0 0 0 4px var(--focus);
+
+  /* Alvo de toque mínimo (dedo). */
+  --tap:       44px;
 
   --sidebar-w: 264px;
 
@@ -77,7 +108,8 @@
   --line-strong: #22605d;
   --ink:         #e3f2f1;
   --ink-soft:    #9fc2bf;
-  --ink-faint:   #6f9592;
+  --ink-faint:   #82a5a2;   /* ≥ 4,5:1 sobre --surface, --surface-2 e --mint (era #6f9592) */
+  --line-field:  #497e7b;   /* ≥ 3:1 sobre --surface e --surface-2 */
 
   --success:     #4fd6a8;
   --warn:        #e2a54e;
@@ -100,7 +132,7 @@
 html, body { margin: 0; padding: 0; }
 body {
   font-family: var(--font);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
   color: var(--ink);
   background: var(--bg);
@@ -122,7 +154,13 @@ code {
   background: var(--mint); color: var(--ink); padding: 1px 6px; border-radius: 4px;
 }
 ::selection { background: var(--aura-soft); color: var(--deep); }
-:focus-visible { outline: none; box-shadow: var(--ring); }
+/* Foco do teclado: contorno sólido de 2 px com folga, na cor --focus. */
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Blocos de fundo escuro fixo (capítulo): o foco passa ao ciano da marca. */
+.sidebar, .app-topbar, .login-marca, .page-hero, .placar, .cj-demo, .palco-topo {
+  --focus: var(--aura);
+  --ring: 0 0 0 2px var(--chapter), 0 0 0 4px var(--aura);
+}
 
 /* Texto do modelo: formatação inline aplicada (ver RichText.jsx). */
 .rt-b { font-weight: 700; }
@@ -132,19 +170,22 @@ code {
 
 /* ── Formulários ──────────────────────────────────────── */
 label {
-  display: block; font-size: 13px; font-weight: 700; color: var(--ink-soft);
+  display: block; font-size: 14px; font-weight: 700; color: var(--ink-soft);
   margin-bottom: 6px;
 }
 input, select, textarea {
-  width: 100%; font: inherit; font-size: 15px; color: var(--ink);
-  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
-  padding: 10px 12px; transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%; font: inherit; font-size: 16px; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line-field); border-radius: var(--radius-sm);
+  padding: 10px 12px; min-height: var(--tap); transition: border-color 0.15s, box-shadow 0.15s;
 }
+textarea { min-height: 0; }
 input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 input:hover, select:hover, textarea:hover { border-color: var(--aura-ink); }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--aura); box-shadow: var(--ring); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
 input:disabled, select:disabled, textarea:disabled { opacity: 0.6; cursor: not-allowed; }
-input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--brand); padding: 0; box-shadow: none; }
+input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; accent-color: var(--brand); padding: 0; box-shadow: none; }
+input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 select {
   appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23088480' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -155,8 +196,8 @@ select {
 /* ── Botões ───────────────────────────────────────────── */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font: inherit; font-size: 14.5px; font-weight: 700; line-height: 1.2;
-  padding: 10px 20px; border-radius: 999px; border: 1.5px solid transparent;
+  font: inherit; font-size: 15px; font-weight: 700; line-height: 1.2;
+  min-height: var(--tap); padding: 10px 20px; border-radius: 999px; border: 1.5px solid transparent;
   cursor: pointer; text-decoration: none; white-space: nowrap;
   transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.05s;
 }
@@ -174,13 +215,14 @@ select {
 [data-theme="dark"] .btn-outline:hover:not(:disabled) { border-color: var(--aura); background: var(--mint); }
 .btn-ghost { background: transparent; color: inherit; border-color: transparent; }
 .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
-.btn-sm { font-size: 13px; padding: 7px 14px; }
+/* Botão compacto: 38 px no mouse, 44 px no dedo (ver «Alvos de toque» no fim). */
+.btn-sm { font-size: 14px; padding: 7px 14px; min-height: 38px; }
 .btn-lg { font-size: 16px; padding: 14px 28px; }
 .btn-link {
-  background: none; border: none; padding: 0; font: inherit; font-weight: 700;
+  min-height: 0; background: none; border: none; padding: 0; font: inherit; font-weight: 700;
   color: var(--aura-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
 }
-.btn.btn-link { padding: 0; border: none; border-radius: 0; }
+.btn.btn-link { padding: 0; border: none; border-radius: 0; min-height: 0; }
 .btn-link:disabled { opacity: 0.5; cursor: default; }
 
 .icon-btn {
@@ -203,14 +245,16 @@ select {
 .alert {
   position: relative; display: block; padding: 12px 16px; margin-bottom: 16px;
   border-radius: var(--radius); border: 1px solid var(--mint-2); border-left: 4px solid var(--aura);
-  background: var(--mint); color: var(--ink); font-size: 14.5px;
+  background: var(--mint); color: var(--ink); font-size: 15px;
 }
 .alert.error { background: var(--danger-tint); border-color: var(--danger-line); border-left-color: var(--danger); color: var(--danger); }
 .alert.warn { background: var(--warn-tint); border-color: rgba(196, 128, 32, 0.35); border-left-color: var(--warn); color: var(--warn); }
 .alert .close {
-  position: absolute; top: 6px; right: 10px; background: none; border: none; font-size: 20px;
-  line-height: 1; color: inherit; cursor: pointer; opacity: 0.7;
+  position: absolute; top: 2px; right: 2px; width: 40px; height: 40px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: none; font-size: 22px; line-height: 1; color: inherit; cursor: pointer; opacity: 0.85;
 }
+.alert:has(.close) { padding-right: 46px; }
 .alert .close:hover { opacity: 1; }
 
 .tag-pill {
@@ -225,30 +269,28 @@ select {
   border: 3px solid var(--mint-2); border-top-color: var(--aura); animation: gira 0.8s linear infinite;
 }
 .spinner-sm { width: 13px; height: 13px; border-width: 2px; vertical-align: -2px; }
+/* Carregamento em linha (dentro de painéis): o círculo e o texto, anunciados juntos. */
+.carregando-linha { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-soft); padding: 6px 0; }
+.cj-demo .carregando-linha { color: var(--chapter-soft); }
 @keyframes gira { to { transform: rotate(360deg); } }
 
-/* Nota (0 a 100) em pílula: cinco faixas, do ciano ao profundo. */
+/* Nota (0 a 100) em pílula de cor única (sem as cinco faixas nem o vermelho). */
 .score-pill {
   display: inline-flex; align-items: center; justify-content: center;
-  font-weight: 800; font-variant-numeric: tabular-nums; border-radius: 999px; border: 1px solid transparent;
+  font-weight: 800; font-variant-numeric: tabular-nums; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong);
 }
-.score-pill.score-sm { font-size: 11.5px; padding: 2px 9px; min-width: 36px; }
+.score-pill.score-sm { font-size: 12px; padding: 2px 9px; min-width: 36px; }
 .score-pill.score-md { font-size: 13px; padding: 3px 11px; min-width: 42px; }
 .score-pill.score-lg { font-size: 15px; padding: 5px 15px; min-width: 56px; }
 .score-pill.score-xl { font-size: 26px; padding: 8px 22px; min-width: 84px; }
-.score-pill.score-f1 { background: var(--danger-tint); color: var(--danger); border-color: var(--danger-line); }
-.score-pill.score-f2 { background: var(--warn-tint); color: var(--warn); border-color: rgba(196, 128, 32, 0.35); }
-.score-pill.score-f3 { background: var(--mint); color: var(--ink-soft); border-color: var(--mint-2); }
-.score-pill.score-f4 { background: var(--aura-soft); color: var(--deep); border-color: var(--aura); }
-.score-pill.score-f5 { background: var(--brand); color: var(--on-brand); }
-[data-theme="dark"] .score-pill.score-f4 { background: rgba(10, 186, 181, 0.18); color: var(--aura-ink); }
-.post-stat-label { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--aura-ink); }
+.post-stat-label { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--aura-ink); }
 
 /* ── Tabelas ──────────────────────────────────────────── */
 .admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .admin-table th, .admin-table td { padding: 12px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
 .admin-table thead th {
-  font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--aura-ink); background: var(--surface-2); white-space: nowrap;
 }
 .admin-table tbody tr:last-child td { border-bottom: none; }
@@ -281,7 +323,7 @@ select {
 .log-detail .msg { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .log-detail .msg:last-child { border-bottom: none; }
 .log-detail .msg strong {
-  display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px;
+  display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px;
 }
 .log-detail .msg.user strong { color: var(--aura-ink); }
 .log-detail .msg.assistant strong { color: var(--ink-soft); }
@@ -289,14 +331,14 @@ select {
 /* ── Cabeçalho das páginas ────────────────────────────── */
 .page-header { margin: 0 0 26px; max-width: 860px; }
 .page-header .eyebrow, .eyebrow {
-  font-size: 11.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--aura-ink); margin-bottom: 10px;
 }
 .page-header .eyebrow a { color: inherit; }
 .page-header h2 { font-size: 30px; font-weight: 800; margin: 0 0 8px; }
 .page-header h2 .accent, .accent { color: var(--brand); }
 [data-theme="dark"] .page-header h2 .accent, [data-theme="dark"] .accent { color: var(--aura-ink); }
-.page-header p { color: var(--ink-soft); font-size: 15.5px; line-height: 1.6; margin: 0; }
+.page-header p { color: var(--ink-soft); font-size: 16px; line-height: 1.6; margin: 0; }
 /* Fio da apresentação: uma linha fina com um trecho em ciano. */
 .ornament {
   height: 1px; margin-top: 20px; background: var(--line);
@@ -325,17 +367,17 @@ select {
 .sidebar-logo .marca-nome { display: flex; flex-direction: column; line-height: 1.15; }
 .sidebar-logo .marca-nome b { font-size: 19px; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
 .sidebar-logo .marca-nome span {
-  font-size: 10.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--aura); margin-top: 3px;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--aura); margin-top: 3px;
 }
 
 .sidebar-nav { position: relative; flex: 1; overflow-y: auto; padding: 6px 14px 16px; display: flex; flex-direction: column; gap: 2px; }
 .sidebar-nav .nav-section {
-  font-size: 10.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--chapter-soft); opacity: 0.75; padding: 18px 10px 6px;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--chapter-soft); opacity: 0.9; padding: 18px 10px 6px;
 }
 .sidebar-nav a {
-  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px;
-  color: var(--chapter-ink); font-size: 14.5px; font-weight: 600; text-decoration: none;
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: var(--tap); border-radius: 10px;
+  color: var(--chapter-ink); font-size: 15px; font-weight: 600; text-decoration: none;
   transition: background 0.15s, color 0.15s;
 }
 .sidebar-nav a svg { flex-shrink: 0; opacity: 0.8; }
@@ -349,15 +391,15 @@ select {
 }
 .profile-mini { flex: 1; min-width: 0; }
 .profile-mini-name { font-weight: 700; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.profile-mini-role { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--aura); }
+.profile-mini-role { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--aura); }
 .sidebar-user .btn-ghost, .sidebar-user .theme-toggle-btn {
-  width: 36px; height: 36px; padding: 0; border-radius: 50%; color: var(--chapter-soft);
+  width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; color: var(--chapter-soft);
   display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; cursor: pointer;
 }
 .sidebar-user .btn-ghost:hover, .sidebar-user .theme-toggle-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
 .sidebar-rodape {
-  position: relative; padding: 0 24px 16px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.18em;
-  text-transform: uppercase; color: var(--chapter-soft); opacity: 0.55;
+  position: relative; padding: 0 24px 16px; font-size: 12px; font-weight: 800; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--chapter-soft); opacity: 0.8;
 }
 
 .main-content { flex: 1; min-width: 0; padding: 40px 48px 56px; }
@@ -367,7 +409,7 @@ select {
 .app-topbar { display: none; }
 .mobile-nav-backdrop { display: none; }
 .hamburger-btn {
-  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap);
   background: none; border: none; color: #fff; cursor: pointer; border-radius: 10px;
 }
 .hamburger-btn:hover { background: rgba(255, 255, 255, 0.08); }
@@ -390,23 +432,23 @@ select {
 }
 .login-marca img { width: 108px; height: auto; position: relative; }
 .login-marca-texto { position: relative; max-width: 440px; }
-.login-eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--aura); margin-bottom: 14px; }
+.login-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--aura); margin-bottom: 14px; }
 .login-marca h1 { color: #fff; font-size: 46px; margin: 0 0 10px; letter-spacing: -0.02em; }
 .login-marca .login-slogan { font-size: 18px; color: var(--chapter-ink); margin: 0 0 18px; }
-.login-marca .login-desc { font-size: 14.5px; color: var(--chapter-soft); line-height: 1.6; margin: 0; }
-.login-rodape { position: relative; font-size: 10px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--chapter-soft); opacity: 0.7; }
+.login-marca .login-desc { font-size: 16px; color: var(--chapter-soft); line-height: 1.6; margin: 0; }
+.login-rodape { position: relative; font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--chapter-soft); opacity: 0.85; }
 
 .login-form-lado { display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
 .login-card { width: 100%; max-width: 380px; }
 .login-card h2 { font-size: 26px; margin: 0 0 6px; }
 .login-card .subtitle { color: var(--ink-soft); margin: 0 0 26px; }
 .login-card form { display: grid; gap: 16px; }
-.login-card .btn { width: 100%; padding: 13px 20px; font-size: 15.5px; margin-top: 4px; }
+.login-card .btn { width: 100%; padding: 13px 20px; font-size: 16px; margin-top: 4px; }
 .login-card .alert { margin: 0; }
 
 /* ── Botão de tema ────────────────────────────────────── */
 .theme-toggle-btn {
-  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap);
   border-radius: 50%; border: none; background: transparent; color: #fff; cursor: pointer;
 }
 .theme-toggle-btn:hover { background: rgba(255, 255, 255, 0.08); }
@@ -445,4 +487,27 @@ select {
   .card { padding: 18px 16px; }
   .modal { padding: 22px 18px 18px; }
   .admin-table th, .admin-table td { padding: 10px 12px; }
+}
+
+/* ── Alvos de toque (dedo) ────────────────────────────── */
+/* No celular e no tablet, tudo o que se toca tem pelo menos 44 px. */
+@media (pointer: coarse) {
+  .btn-sm { min-height: var(--tap); padding-left: 16px; padding-right: 16px; }
+  .sidebar-user .btn-ghost, .sidebar-user .theme-toggle-btn { width: var(--tap); height: var(--tap); min-height: var(--tap); }
+  .alert .close { width: var(--tap); height: var(--tap); top: 0; right: 0; }
+}
+
+/* ── Menos movimento ──────────────────────────────────── */
+/* Quem pede ao sistema «reduzir movimento» não vê pulsos, deslizes nem
+   transições; o círculo de carregamento continua girando, mais devagar,
+   porque é o único sinal de que algo está acontecendo. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .spinner { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
+  .btn:active:not(:disabled) { transform: none; }
 }
