@@ -62,7 +62,9 @@ export default function Material() {
   // Endereço com #seção: rolar até ela quando o texto chega.
   useEffect(() => {
     if (!texto || !location.hash) return;
-    const alvo = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    let alvoId;
+    try { alvoId = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const alvo = document.getElementById(alvoId);
     if (alvo) alvo.scrollIntoView();
   }, [texto, location.hash]);
 
@@ -88,7 +90,10 @@ export default function Material() {
 
   function trecho(s) {
     const puro = s.texto.trim();
-    const i = normalizar(puro).indexOf(termo);
+    // Normaliza letra a letra para o índice valer no texto original (o NFD
+    // de normalizar() muda o comprimento quando há acento).
+    const chave = puro.split('').map((ch) => (normalizar(ch) || ' ')[0]).join('');
+    const i = chave.indexOf(termo);
     if (i < 0) return puro.slice(0, 140);
     const ini = Math.max(0, i - 50);
     return `${ini > 0 ? '…' : ''}${puro.slice(ini, i + termo.length + 90)}…`;

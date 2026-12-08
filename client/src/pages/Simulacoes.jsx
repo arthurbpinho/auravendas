@@ -31,7 +31,8 @@ export default function Simulacoes({ user }) {
 
   // Janela do vendedor-IA: foco dentro dela, Esc fecha, foco volta ao link.
   useEffect(() => {
-    if (assistir) modalRef.current?.querySelector('input:checked, input, button')?.focus();
+    const caixa = assistir && modalRef.current;
+    if (caixa) (caixa.querySelector('input:checked') || caixa.querySelector('input, button'))?.focus();
   }, [assistir]);
   useEffect(() => {
     if (!assistir) return undefined;
@@ -39,7 +40,8 @@ export default function Simulacoes({ user }) {
     function tecla(e) {
       if (e.key === 'Escape' && !abrindo) { e.preventDefault(); fecharAssistir(); return; }
       if (e.key !== 'Tab' || !caixa) return;
-      const foco = [...caixa.querySelectorAll('input, button:not(:disabled), a[href]')];
+      // Do grupo de rádios, só o marcado recebe Tab.
+      const foco = [...caixa.querySelectorAll('input:not([type=radio]), input[type=radio]:checked, button:not(:disabled), a[href]')];
       if (!foco.length) return;
       const primeiro = foco[0]; const ultimo = foco[foco.length - 1];
       if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }

@@ -67,6 +67,9 @@ export default function Preparacao() {
     { k: 'geral', rotulo: 'Geral', pode: true },
     { k: 'playbook', rotulo: 'Pelo playbook', pode: !!mat.prontos.playbook },
   ];
+  // Opção que recebe o Tab: a marcada, se estiver disponível; senão a geral
+  // (um modo guardado que ficou indisponível não pode prender o grupo).
+  const modoComTab = modos.some((m) => m.k === cfg.modoAval && m.pode) ? cfg.modoAval : 'geral';
   const previa = comprador.previa;
 
   function teclaAbas(e, i) {
@@ -211,7 +214,7 @@ export default function Preparacao() {
                   type="button"
                   role="radio"
                   aria-checked={on}
-                  tabIndex={on ? 0 : -1}
+                  tabIndex={m.k === modoComTab ? 0 : -1}
                   className={on ? 'on' : ''}
                   disabled={!m.pode}
                   onClick={() => escolherModo(m.k)}

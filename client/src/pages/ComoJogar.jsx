@@ -80,7 +80,7 @@ export default function ComoJogar() {
       </ol>
 
       <div className="cf-comecar">
-        <Link to="/inicio" className="btn btn-primary btn-lg">Fazer a primeira simulação</Link>
+        <Link to="/simulacoes" className="btn btn-primary btn-lg">Fazer a primeira simulação</Link>
         <a href="#conversa-de-exemplo" className="cf-link-exemplo">Prefere ver antes? Veja uma conversa de exemplo</a>
       </div>
 
@@ -142,7 +142,7 @@ export default function ComoJogar() {
       )}
 
       <div className="cj-fim">
-        <Link to="/inicio" className="btn btn-primary">Fazer a primeira simulação</Link>
+        <Link to="/simulacoes" className="btn btn-primary">Fazer a primeira simulação</Link>
       </div>
     </div>
   );
