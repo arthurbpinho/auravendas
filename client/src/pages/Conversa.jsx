@@ -4,6 +4,7 @@ import { api } from '../api';
 import Markdown from '../components/Markdown';
 import { Turnos, PalcoTopo, lerCfg, gravarCfg, MODO_AVAL_ROTULO } from '../treino';
 import '../ux/conversa.css';
+import '../ux/v2_conversa.css';
 
 // Conversa de exemplo: o que reparar em cada fase. A fase é estimada pelo andamento
 // da conversa (trocas feitas sobre o máximo do caso).
@@ -13,7 +14,7 @@ const FASES_DEMO = [
   { id: 'recomendacao', nome: 'Recomendação', texto: 'A oferta vem amarrada ao que o comprador contou, com os planos e preços do portfólio.' },
   { id: 'objecoes', nome: 'Objeções', texto: 'Quando o comprador resiste, ele nomeia a dúvida e propõe um caminho, sem empurrar nem prometer o que não pode.' },
   { id: 'fechamento', nome: 'Fechamento', texto: 'A conversa termina num compromisso concreto: o quê, quem e quando.' },
-  { id: 'avaliacao', nome: 'Avaliação', texto: 'Com a conversa encerrada, clique em “Avaliar a conversa”: é a mesma avaliação que você recebe nas suas conversas.' },
+  { id: 'avaliacao', nome: 'Avaliação', texto: 'Com a conversa encerrada, clique em "Avaliar a conversa": é a mesma avaliação que você recebe nas suas conversas.' },
 ];
 
 function faseDaDemo(sessao) {
@@ -364,9 +365,23 @@ export default function Conversa({ user }) {
   }
 
   if (!sessao) {
-    return error
-      ? <div className="alert error" role="alert">{error}</div>
-      : <div className="card nav-carregando" role="status"><span className="spinner" aria-hidden="true" /> <span>Carregando a conversa…</span></div>;
+    return (
+      <div className="conversa-pagina v2-conversa">
+        {error ? (
+          <div className="v2-erro-inicial">
+            <div className="alert error" role="alert">{error}</div>
+            <button type="button" className="btn btn-outline" onClick={() => navigate('/inicio')}>Voltar ao início</button>
+          </div>
+        ) : (
+          <div className="palco v2-palco-espera">
+            <div className="palco-topo" aria-hidden="true" />
+            <div className="v2-espera-corpo" role="status">
+              <span className="spinner" aria-hidden="true" /> <span>Carregando a conversa…</span>
+            </div>
+          </div>
+        )}
+      </div>
+    );
   }
 
   const c = sessao.comprador;
@@ -386,6 +401,8 @@ export default function Conversa({ user }) {
       ? (esperando === 'avatar' ? 'está escrevendo' : 'está digitando')
       : `${plural ? 'estão' : 'está'} respondendo`;
   const perfilNome = sessao.perfil?.nome;
+  // Ligação e videochamada também acontecem por escrito: a tela diz isso.
+  const escrito = c.canal !== 'whatsapp';
   const textoPainel = painel === 'ficha' ? (ficha === false ? false : ficha || null)
     : painel ? (mat === false ? false : mat ? mat[painel] : null) : null;
   const dica = sessao.modo !== 'manual' || sessao.fim ? ''
@@ -394,18 +411,21 @@ export default function Conversa({ user }) {
         : toque ? '' : 'Enter envia · Shift+Enter quebra a linha';
 
   return (
-    <div className="conversa-pagina">
-      <div className="conversa-cabeca">
-        <button onClick={() => { rodandoRef.current = false; navigate(sessao.demo ? '/como-funciona' : '/inicio'); }} className="btn btn-outline btn-sm">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+    <div className="conversa-pagina v2-conversa">
+      <div className="conversa-cabeca v2-cabeca">
+        <button onClick={() => { rodandoRef.current = false; navigate(sessao.demo ? '/como-funciona' : '/inicio'); }} className="v2-voltar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
           {sessao.demo ? 'Como funciona' : 'Início'}
         </button>
-        <div className="conversa-titulo">
-          <h3>{c.nome}</h3>
+        <div className="conversa-titulo v2-titulo">
+          <p className="v2-sobre">
+            {sessao.demo && <span className="v2-sobre-demo">Conversa de exemplo</span>}
+            <span>{c.canalNome}{escrito ? ' por escrito' : ''}</span>
+            <span>{MODO_AVAL_ROTULO[sessao.modoAval]}</span>
+          </p>
+          <h2>{c.nome}</h2>
           <div className="conversa-sub">{c.empresa} · {c.tipoRotulo}, {c.situacao}</div>
         </div>
-        {sessao.demo && <span className="chip chip-demo">Conversa de exemplo</span>}
-        <span className="chip">{MODO_AVAL_ROTULO[sessao.modoAval]}</span>
         <div className="avaliar-grupo">
           <button
             className="btn btn-primary btn-sm"
@@ -446,6 +466,15 @@ export default function Conversa({ user }) {
       <div className={`conversa-grade${painel ? ' com-painel' : ''}`}>
         <section className={`palco ${c.canal}`} aria-label={`Conversa com ${c.nome}`}>
           <PalcoTopo sessao={sessao} esperando={esperando} />
+          {escrito && (
+            <p className="v2-escrito">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>
+              <span>
+                <b>{c.canal === 'video' ? 'Videochamada' : 'Ligação'} por escrito, sem áudio:</b>{' '}
+                {sessao.modo === 'manual' ? 'você escreve o que diria e as respostas chegam em texto.' : 'as falas aparecem aqui em texto.'}
+              </span>
+            </p>
+          )}
           <div className="palco-msgs" ref={msgsRef} onScroll={aoRolar} role="log" aria-live="polite" aria-label="Mensagens">
             {vazio ? (
               <>
@@ -496,7 +525,7 @@ export default function Conversa({ user }) {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={onKeyDown}
-                  placeholder={c.canal === 'whatsapp' ? 'Escreva sua mensagem' : 'Escreva o que você diria'}
+                  placeholder={c.canal === 'whatsapp' ? 'Escreva sua mensagem' : c.canal === 'video' ? 'Escreva o que você diria na chamada' : 'Escreva o que você diria na ligação'}
                   rows={1}
                   aria-label="Sua mensagem"
                   aria-describedby={dica ? 'dica-compositor' : undefined}
@@ -524,16 +553,12 @@ export default function Conversa({ user }) {
           {painel && (
             <PainelMaterial tipo={painel} texto={textoPainel} onTrocar={(t) => setPainel(t)} onFechar={fecharPainel} />
           )}
-          {sessao.demo && <GuiaDaDemo sessao={sessao} />}
           {pb || sessao.demo ? null : (
             <p className="dica-geral">
               Converse do seu jeito. Ninguém espera que você conheça o playbook.
             </p>
           )}
-          <p className="nota-ilustrativa">
-            Os preços e as regras desta simulação são ilustrativos: use os do portfólio.{' '}
-            <button type="button" className="btn btn-link" onClick={() => abrirPainel('portfolio')}>Abrir o portfólio</button>
-          </p>
+          {sessao.demo && <GuiaDaDemo sessao={sessao} />}
           <details className="lado-bloco" open>
             <summary>Ficha do caso</summary>
             {ficha === false
@@ -549,6 +574,10 @@ export default function Conversa({ user }) {
               <button type="button" className="btn btn-link" onClick={() => abrirPainel('playbook')}>Abrir o playbook</button>
             </details>
           )}
+          <p className="nota-ilustrativa">
+            Os preços e as regras desta simulação são ilustrativos: use os do portfólio.{' '}
+            <button type="button" className="btn btn-link" onClick={() => abrirPainel('portfolio')}>Abrir o portfólio</button>
+          </p>
           <details className="lado-bloco">
             <summary>Ajustes</summary>
             {isAdmin && (
