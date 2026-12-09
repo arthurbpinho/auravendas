@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 import '../ux/navegacao.css';
+import '../ux/v2_login.css';
 
 // Login direto: sem cadastro, sem visitante. As contas são criadas pelo gestor.
 export default function Login({ onLogin }) {
@@ -25,19 +26,20 @@ export default function Login({ onLogin }) {
   }
 
   return (
-    <div className="login-container">
+    <div className="login-container v2-login">
       <section className="login-marca">
         <img src="/brand/aura-saude-negativo.png" alt="Aura Saúde" />
         <div className="login-marca-texto">
-          <div className="login-eyebrow">Simulações com IA · Aura Saúde</div>
           <h1>Aura Simulações</h1>
           <p className="login-desc nav-login-desc">
             Treine conversas de venda com compradores simulados por IA e receba uma avaliação e um
             retorno escrito sobre cada uma.
           </p>
-          <p className="login-slogan nav-login-slogan">Saúde de qualidade, pertinho de você.</p>
         </div>
-        <div className="login-rodape">Aura Saúde · uso interno</div>
+        <div className="v2-login-rodape">
+          <p className="v2-login-slogan">Saúde de qualidade, pertinho de você.</p>
+          <span className="login-rodape">Aura Saúde · uso interno</span>
+        </div>
       </section>
 
       <div className="login-form-lado">
@@ -54,6 +56,8 @@ export default function Login({ onLogin }) {
                 onChange={(e) => setUsername(e.target.value)}
                 autoComplete="username"
                 autoCapitalize="none"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? 'login-erro' : undefined}
                 required
               />
             </div>
@@ -66,6 +70,8 @@ export default function Login({ onLogin }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? 'login-erro' : undefined}
                   required
                 />
                 <button
@@ -80,14 +86,14 @@ export default function Login({ onLogin }) {
               </div>
             </div>
 
-            {error && <div className="alert error" role="alert">{error}</div>}
+            {error && <p id="login-erro" className="v2-login-erro" role="alert">{error}</p>}
 
             <button type="submit" className="btn btn-primary" disabled={loading}>
               {loading ? 'Entrando…' : 'Entrar'}
             </button>
           </form>
 
-          <p className="nav-login-ajuda">
+          <p className="nav-login-ajuda v2-login-ajuda">
             Esqueceu a senha ou ainda não tem acesso? Fale com o seu gestor: é ele quem cria as contas e
             troca as senhas.
           </p>

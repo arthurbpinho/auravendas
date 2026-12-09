@@ -1,0 +1,70 @@
+/* Login (/login), rodada visual v2.
+   Duas metades: à esquerda a marca, lida como capa (logo, título, uma frase,
+   rodapé com fio fino); à direita o formulário, que é a única ação da tela.
+   Sem o anel em degradê: ele cortava a frase da marca (passava por cima de
+   "retorno", no computador, e do título, no celular). O erro é texto junto
+   dos campos, e os campos ficam marcados, em vez de uma caixa colorida.
+   Tudo com escopo em .v2-login; só tokens de index.css. */
+
+/* ── Marca ───────────────────────────────────────────── */
+.v2-login .login-marca { padding: 48px 64px 40px; gap: 40px; }
+.v2-login .login-marca::after { content: none; display: none; }
+.v2-login .login-marca img { width: 96px; }
+/* No escuro, a capa e o fundo quase se igualam: um fio marca a divisa. */
+[data-theme="dark"] .v2-login .login-marca { border-right: 1px solid var(--line); }
+.v2-login .login-marca-texto { max-width: 30rem; }
+.v2-login .login-marca h1 {
+  margin: 0 0 18px; font-size: 52px; font-weight: 800; line-height: 1.05; letter-spacing: -0.025em;
+}
+.v2-login .login-marca p.nav-login-desc {
+  margin: 0; font-size: 19px; line-height: 1.55; color: var(--chapter-ink);
+}
+
+/* Rodapé da marca: o slogan e "uso interno" numa linha, sob um fio fino. */
+.v2-login-rodape {
+  position: relative;
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px;
+  padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.v2-login .v2-login-slogan { margin: 0; font-size: 14.5px; color: var(--chapter-soft); }
+.v2-login .login-rodape { display: inline; font-size: 11.5px; opacity: 1; }
+
+/* ── Formulário ──────────────────────────────────────── */
+.v2-login .login-form-lado { padding: 48px 40px; }
+.v2-login .login-card { max-width: 360px; }
+.v2-login .login-card h2 { margin: 0 0 8px; font-size: 30px; font-weight: 800; letter-spacing: -0.015em; }
+.v2-login .login-card .subtitle { margin: 0 0 30px; font-size: 15.5px; line-height: 1.55; }
+.v2-login .login-card form { gap: 18px; }
+.v2-login .login-card .btn { margin-top: 6px; }
+
+/* Erro: texto na cor de perigo, logo abaixo dos campos, que ganham a borda da mesma cor. */
+.v2-login .v2-login-erro {
+  margin: -6px 0 0; font-size: 14.5px; font-weight: 700; line-height: 1.45; color: var(--danger);
+}
+.v2-login input[aria-invalid="true"]:not(:focus) { border-color: var(--danger); }
+
+/* Ajuda: nota de rodapé do formulário, separada por um fio. */
+.v2-login .v2-login-ajuda {
+  margin: 32px 0 0; padding-top: 18px; border-top: 1px solid var(--line);
+  font-size: 14px; line-height: 1.55; color: var(--ink-soft);
+}
+
+/* ── Telas estreitas ─────────────────────────────────── */
+@media (max-width: 1100px) {
+  .v2-login .login-marca { padding: 40px 40px 32px; }
+  .v2-login .login-marca h1 { font-size: 44px; }
+}
+@media (max-width: 860px) {
+  .v2-login .login-marca { padding: 24px 20px 22px; gap: 22px; }
+  [data-theme="dark"] .v2-login .login-marca { border-right: 0; border-bottom: 1px solid var(--line); }
+  .v2-login .login-marca img { width: 60px; }
+  .v2-login .login-marca h1 { margin-bottom: 10px; font-size: 30px; }
+  .v2-login .login-marca p.nav-login-desc { font-size: 16px; line-height: 1.5; }
+  .v2-login .v2-login-rodape { padding-top: 14px; }
+  .v2-login .login-rodape { display: none; }
+  .v2-login .login-form-lado { align-items: flex-start; padding: 30px 20px 40px; }
+  .v2-login .login-card { max-width: 420px; }
+  .v2-login .login-card h2 { font-size: 26px; }
+  .v2-login .login-card .subtitle { margin-bottom: 24px; }
+  .v2-login .v2-login-ajuda { margin-top: 26px; }
+}
