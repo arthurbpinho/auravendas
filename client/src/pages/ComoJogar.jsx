@@ -27,9 +27,9 @@ const PASSOS = [
   },
 ];
 
-// Como funciona: a primeira porta do vendedor novo. Os passos, o caminho para a
-// primeira simulação, uma conversa de exemplo conduzida pelo vendedor-IA
-// e, recolhido, o que conta na avaliação.
+// Como funciona: a primeira porta do vendedor novo. Três cards sobre o fundo
+// tingido: os passos com o caminho para a primeira simulação, uma conversa de
+// exemplo conduzida pelo vendedor-IA e, recolhido, o que conta na avaliação.
 export default function ComoJogar() {
   const [compradores, setCompradores] = useState(null);
   const [mat, setMat] = useState(null);
@@ -69,24 +69,26 @@ export default function ComoJogar() {
 
       {error && <div className="alert error">{error}</div>}
 
-      {/* Os passos são uma lista lida de cima a baixo: número, título, texto,
-          separados por fios. O botão principal fecha a lista, alinhado aos títulos. */}
-      <ol className="cf-passos" aria-label="Os cinco passos">
-        {PASSOS.map((p, i) => (
-          <li key={p.titulo}>
-            <span className="cf-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{p.titulo}</h3>
-            <p>{p.texto}</p>
-          </li>
-        ))}
-      </ol>
+      {/* Card dos passos: a lista lida de cima a baixo (número, título, texto,
+          separados por fios finos dentro do card) e, no pé do card, o botão principal. */}
+      <div className="cf-card cf-card-faixa cf-passos-card">
+        <ol className="cf-passos" aria-label="Os cinco passos">
+          {PASSOS.map((p, i) => (
+            <li key={p.titulo}>
+              <span className="cf-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{p.titulo}</h3>
+              <p>{p.texto}</p>
+            </li>
+          ))}
+        </ol>
 
-      <div className="cf-comecar">
-        <Link to="/simulacoes" className="btn btn-primary btn-lg">Fazer a primeira simulação</Link>
-        <a href="#conversa-de-exemplo" className="cf-link">Prefere ver antes? Veja uma conversa de exemplo</a>
+        <div className="cf-comecar">
+          <Link to="/simulacoes" className="btn btn-primary btn-lg">Fazer a primeira simulação</Link>
+          <a href="#conversa-de-exemplo" className="cf-link">Prefere ver antes? Veja uma conversa de exemplo</a>
+        </div>
       </div>
 
-      <section id="conversa-de-exemplo" className="cf-exemplo" aria-labelledby="cf-exemplo-titulo">
+      <section id="conversa-de-exemplo" className="cf-card cf-card-faixa cf-exemplo" aria-labelledby="cf-exemplo-titulo">
         <div className="cf-exemplo-texto">
           <div className="eyebrow">Conversa de exemplo</div>
           <h3 id="cf-exemplo-titulo">Veja uma conversa inteira antes de fazer a sua</h3>
@@ -130,7 +132,7 @@ export default function ComoJogar() {
       </section>
 
       {mat && mat.criterios.length > 0 && (
-        <details className="cf-criterios">
+        <details className="cf-card cf-criterios">
           <summary>
             <span className="cf-criterios-titulo">O que conta na avaliação</span>
             <small>{mat.criterios.length} critérios</small>

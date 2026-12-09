@@ -1,28 +1,44 @@
 /* Como funciona (/como-funciona): a primeira porta do vendedor novo.
-   Lida como um documento: passos numerados em linhas com fios finos, um único
-   botão cheio (Fazer a primeira simulação), a conversa de exemplo como uma
-   seção comum da página e os critérios recolhidos numa lista de definições.
-   Só tokens de index.css, então os temas claro e escuro vêm de graça. */
+   v3, pelo gosto do dono: os blocos viram cards (fundo da superfície, sombra
+   suave, cantos arredondados) sobre o fundo tingido da página. Os dois cards
+   principais (passos e conversa de exemplo) levam a faixa verde-escura da marca
+   no alto; os critérios, secundários, ficam num card sem faixa.
+   Dentro de cada card, a leitura da v2: passos numerados em linhas com fios
+   finos, um único botão cheio, os compradores como opções em lista.
+   Só tokens de index.css (mais dois locais), então os temas vêm de graça. */
 
 .como-funciona {
   --cf-num: 3.25rem;     /* coluna do número */
   --cf-titulo: 14rem;    /* coluna do título, no computador */
-  --cf-largura: 860px;   /* a mesma do cabeçalho (.page-header) */
+  --cf-largura: 920px;
+  --cf-pad: 32px;        /* respiro interno do card */
+  --cf-faixa: var(--brand);
 }
+/* No escuro, o ciano cheio como faixa grita: o verde-escuro da marca, mais claro. */
+[data-theme="dark"] .como-funciona { --cf-faixa: #13807b; }
+
+/* ── Card ────────────────────────────────────────────── */
+.cf-card {
+  max-width: var(--cf-largura);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.cf-card-faixa { border-top: 5px solid var(--cf-faixa); }
+.cf-card + .cf-card { margin-top: 24px; }
 
 /* ── Passos ──────────────────────────────────────────── */
-.cf-passos {
-  list-style: none; margin: 0; padding: 0;
-  max-width: var(--cf-largura);
-  border-bottom: 1px solid var(--line);
-}
+.cf-passos-card { padding: 8px var(--cf-pad) 0; }
+.cf-passos { list-style: none; margin: 0; padding: 0; }
 .cf-passos li {
   display: grid;
   grid-template-columns: var(--cf-num) var(--cf-titulo) minmax(0, 1fr);
-  column-gap: 0; align-items: baseline;
+  align-items: baseline;
   padding: 20px 0;
   border-top: 1px solid var(--line);
 }
+.cf-passos li:first-child { border-top: 0; }
 .cf-num {
   font-size: 26px; font-weight: 300; line-height: 1;
   font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
@@ -37,10 +53,14 @@
   font-size: 15px; line-height: 1.6; color: var(--ink-soft);
 }
 
-/* ── Começar ─────────────────────────────────────────── */
+/* Pé do card dos passos: o botão principal, numa faixa levemente tingida. */
 .cf-comecar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px;
-  margin: 28px 0 0; padding-left: var(--cf-num);
+  margin: 0 calc(-1 * var(--cf-pad));
+  padding: 20px var(--cf-pad) 20px calc(var(--cf-pad) + var(--cf-num));
+  background: var(--surface-2);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 .cf-link {
   display: inline-flex; align-items: center; min-height: var(--tap);
@@ -53,28 +73,31 @@
 
 /* ── Conversa de exemplo ─────────────────────────────── */
 .cf-exemplo {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 56px;
-  max-width: var(--cf-largura);
-  margin: 64px 0 0; padding: 32px 0 0;
-  border-top: 2px solid var(--ink);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 48px;
+  padding: 28px var(--cf-pad) var(--cf-pad);
   scroll-margin-top: 24px;
 }
+.cf-card.cf-exemplo { margin-top: 32px; }
 .cf-exemplo-texto .eyebrow { margin-bottom: 8px; }
 .cf-exemplo-texto h3 { margin: 0 0 12px; font-size: 22px; font-weight: 800; line-height: 1.3; }
 .cf-exemplo-texto p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-soft); max-width: 52ch; }
-.cf-exemplo-texto .cf-exemplo-nota { margin-top: 12px; font-size: 14px; color: var(--ink-faint); }
-
-.cf-compradores { display: flex; flex-direction: column; }
-.cf-compradores-rotulo {
-  font-size: 13px; font-weight: 700; color: var(--ink-soft);
-  padding-bottom: 8px; border-bottom: 1px solid var(--line);
+.cf-exemplo-texto .cf-exemplo-nota {
+  margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line);
+  font-size: 14px; color: var(--ink-faint);
 }
+
+/* Compradores: uma lista de opções emoldurada, linhas separadas por fios. */
+.cf-compradores { display: flex; flex-direction: column; }
+.cf-compradores-rotulo { font-size: 13px; font-weight: 700; color: var(--ink-soft); padding-bottom: 8px; }
 .cf-compradores label {
   position: relative; display: flex; align-items: center; gap: 14px;
-  min-height: 60px; margin: 0; padding: 10px 12px 10px 4px; cursor: pointer;
-  border-bottom: 1px solid var(--line);
+  min-height: 60px; margin: 0; padding: 10px 14px 10px 4px; cursor: pointer;
+  border: 1px solid var(--line); border-top-width: 0;
+  background: var(--surface);
   transition: background 0.15s;
 }
+.cf-compradores-rotulo + label { border-top-width: 1px; border-radius: var(--radius) var(--radius) 0 0; }
+.cf-compradores label:last-child { border-radius: 0 0 var(--radius) var(--radius); }
 .cf-compradores label:hover { background: var(--surface-2); }
 .cf-compradores label.ativo { background: var(--mint); }
 .cf-compradores input { position: absolute; opacity: 0; pointer-events: none; }
@@ -82,7 +105,7 @@
 
 /* O círculo do rádio, desenhado: borda de campo; marcado, um ponto na cor da marca. */
 .cf-radio {
-  flex: none; width: 18px; height: 18px; margin-left: 8px; border-radius: 50%;
+  flex: none; width: 18px; height: 18px; margin-left: 10px; border-radius: 50%;
   border: 1.5px solid var(--line-field); background: var(--surface);
 }
 .cf-compradores label.ativo .cf-radio {
@@ -99,21 +122,18 @@
 .cf-exemplo-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 20px; }
 .cf-aviso { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
 
-/* ── Critérios (recolhido) ───────────────────────────── */
-.cf-criterios {
-  max-width: var(--cf-largura);
-  margin: 56px 0 0;
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-}
+/* ── Critérios (recolhido, card sem faixa) ───────────── */
+.cf-card.cf-criterios { margin-top: 24px; overflow: hidden; }
 .cf-criterios > summary {
   display: flex; align-items: center; gap: 12px; list-style: none; cursor: pointer;
-  min-height: 56px; padding: 8px 4px;
+  min-height: 60px; padding: 8px var(--cf-pad);
 }
 .cf-criterios > summary::-webkit-details-marker { display: none; }
+.cf-criterios > summary:focus-visible { outline-offset: -3px; border-radius: var(--radius-lg); }
 .cf-criterios-titulo { font-size: 17px; font-weight: 800; color: var(--ink); }
 .cf-criterios > summary small { font-size: 14px; color: var(--ink-soft); }
 .cf-seta {
-  margin-left: auto; margin-right: 6px; width: 9px; height: 9px;
+  margin-left: auto; width: 9px; height: 9px;
   border-right: 2px solid var(--ink-soft); border-bottom: 2px solid var(--ink-soft);
   transform: translateY(-2px) rotate(45deg); transition: transform 0.15s;
 }
@@ -121,17 +141,20 @@
 .cf-criterios > summary:hover .cf-criterios-titulo { color: var(--brand); }
 [data-theme="dark"] .cf-criterios > summary:hover .cf-criterios-titulo { color: var(--aura-ink); }
 
-.cf-criterios-lista { margin: 0; padding: 0; }
+.cf-criterios-lista { margin: 0; padding: 0 var(--cf-pad); }
 .cf-criterios-lista > div {
   display: grid; grid-template-columns: calc(var(--cf-num) + var(--cf-titulo)) minmax(0, 1fr);
   padding: 14px 0; border-top: 1px solid var(--line);
 }
-.cf-criterios-lista dt { padding: 0 24px 0 4px; font-size: 15px; font-weight: 800; color: var(--ink); }
+.cf-criterios-lista dt { padding-right: 24px; font-size: 15px; font-weight: 800; color: var(--ink); }
 .cf-criterios-lista dd { margin: 0; max-width: 60ch; font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); }
-.cf-criterios-nota { padding: 14px 4px 18px; border-top: 1px solid var(--line); }
+.cf-criterios-nota {
+  margin: 0; padding: 14px var(--cf-pad) 18px;
+  background: var(--surface-2); border-top: 1px solid var(--line);
+}
 
 /* ── Fim ─────────────────────────────────────────────── */
-.cf-fim { margin: 32px 0 8px; }
+.cf-fim { margin: 28px 0 8px; }
 
 /* ── Telas médias: o título sobe para cima do texto ──── */
 @media (max-width: 1100px) {
@@ -141,20 +164,18 @@
   .cf-num { grid-row: 1; }
   .cf-exemplo { grid-template-columns: 1fr; gap: 24px; }
   .cf-criterios-lista > div { grid-template-columns: 1fr; gap: 4px; }
-  .cf-criterios-lista dt, .cf-criterios-lista dd { padding-left: 4px; }
 }
 
 /* ── Celular ─────────────────────────────────────────── */
 @media (max-width: 640px) {
-  .como-funciona { --cf-num: 2.5rem; }
+  .como-funciona { --cf-num: 2.5rem; --cf-pad: 18px; }
   .cf-passos li { padding: 16px 0; }
   .cf-num { font-size: 22px; }
   .cf-passos h3 { font-size: 16px; }
-  .cf-comecar { padding-left: 0; flex-direction: column; align-items: stretch; gap: 4px; }
+  .cf-comecar { padding-left: var(--cf-pad); flex-direction: column; align-items: stretch; gap: 4px; }
   .cf-comecar .btn { width: 100%; white-space: normal; }
   .cf-comecar .cf-link { justify-content: center; text-align: center; }
-  .cf-exemplo { margin-top: 48px; padding-top: 24px; }
+  .cf-card.cf-exemplo { margin-top: 24px; padding-top: 22px; }
   .cf-exemplo-texto h3 { font-size: 20px; }
   .cf-exemplo-acoes .btn { width: 100%; white-space: normal; }
-  .cf-criterios { margin-top: 40px; }
 }
