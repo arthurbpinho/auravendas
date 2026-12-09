@@ -47,7 +47,7 @@ export default function Preparacao() {
     }
   }
   const iniciar = () => abrir({ modo: 'manual', modoAval: cfg.modoAval, rapido: cfg.rapido });
-  // A mesma conversa de exemplo do «Como funciona», neste comprador.
+  // A mesma conversa de exemplo do "Como funciona", neste comprador.
   const verExemplar = () => abrir({ modo: 'avatar', perfil: 'exemplar', modoAval: 'geral', demo: true });
 
   if (error && !comprador) return <div className="alert error">{error}</div>;
@@ -227,7 +227,7 @@ export default function Preparacao() {
           </div>
           <p>
             {comprador.inicio || 'Quem começa é você.'} A conversa termina quando o comprador encerra ou quando você
-            clica em «Encerrar e avaliar», que fica disponível a partir da segunda troca.
+            clica em "Encerrar e avaliar", que fica disponível a partir da segunda troca.
           </p>
         </div>
         {mat.prontos.avatar && (

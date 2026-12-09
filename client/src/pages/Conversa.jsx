@@ -347,7 +347,7 @@ export default function Conversa({ user }) {
   }
 
   // Recomeçar: a conversa atual é encerrada (sem avaliação) para não ficar
-  // «em andamento» no histórico, e uma nova começa do zero.
+  // "em andamento" no histórico, e uma nova começa do zero.
   async function recomecar() {
     setConfirmarRecomeco(false);
     const s = sessaoRef.current;
@@ -389,7 +389,7 @@ export default function Conversa({ user }) {
   const textoPainel = painel === 'ficha' ? (ficha === false ? false : ficha || null)
     : painel ? (mat === false ? false : mat ? mat[painel] : null) : null;
   const dica = sessao.modo !== 'manual' || sessao.fim ? ''
-    : falha ? 'Use «Tentar de novo», acima, para continuar.'
+    : falha ? 'Use "Tentar de novo", acima, para continuar.'
       : esperando ? `Pode ir escrevendo: o envio libera quando ${c.curto} responder.`
         : toque ? '' : 'Enter envia · Shift+Enter quebra a linha';
 

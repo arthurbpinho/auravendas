@@ -51,7 +51,7 @@ export default function Material() {
   const [indiceAberto] = useState(() => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(min-width: 900px)').matches);
 
   useEffect(() => { api.materiais().then(setMat).catch((e) => setError(e.message)); }, []);
-  // Só para os atalhos «Praticar com…»; se falhar, o playbook segue sem eles.
+  // Só para os atalhos "Praticar com…"; se falhar, o playbook segue sem eles.
   useEffect(() => { api.compradores().then(setCompradores).catch(() => {}); }, []);
   useEffect(() => { setBusca(''); }, [qual]);
 
@@ -68,7 +68,7 @@ export default function Material() {
     if (alvo) alvo.scrollIntoView();
   }, [texto, location.hash]);
 
-  // «Praticar com…» no fim de cada seção que corresponde a uma etapa do playbook.
+  // "Praticar com…" no fim de cada seção que corresponde a uma etapa do playbook.
   const praticarPorSecao = useMemo(() => {
     const m = new Map();
     if (qual !== 'playbook' || !mat || !compradores.length) return m;

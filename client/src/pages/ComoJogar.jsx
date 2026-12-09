@@ -19,7 +19,7 @@ const PASSOS = [
   },
   {
     titulo: 'Encerre quando quiser',
-    texto: 'O botão «Encerrar e avaliar» libera depois de duas trocas. A conversa também acaba quando o comprador decide ou no limite de trocas.',
+    texto: 'O botão "Encerrar e avaliar" libera depois de duas trocas. A conversa também acaba quando o comprador decide ou no limite de trocas.',
   },
   {
     titulo: 'Leia o retorno',

@@ -1,9 +1,9 @@
-/* Tela da conversa (lote «conversa», 08/12/2026).
+/* Tela da conversa (lote "conversa", 08/12/2026).
    Este arquivo entra antes de index.css e vendas.css na cascata (é importado
    pelo componente), então toda regra leva o prefixo .conversa-pagina para
    vencer pela especificidade. Só tokens de index.css/vendas.css. */
 
-/* ── Botão «Encerrar e avaliar» com o motivo quando está apagado ───────── */
+/* ── Botão "Encerrar e avaliar" com o motivo quando está apagado ───────── */
 .conversa-pagina .avaliar-grupo { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .conversa-pagina .motivo-botao { font-size: 13px; font-weight: 600; color: var(--ink-soft); line-height: 1.3; text-align: right; }
 

@@ -17,7 +17,7 @@ function Carregando({ texto = 'Carregando…' }) {
   );
 }
 
-// O bloco «Próximo passo»: a única ação que importa agora, pelo estado real.
+// O bloco "Próximo passo": a única ação que importa agora, pelo estado real.
 function ProximoPasso({ passo, primeiro, liberado, isAdmin }) {
   if (!liberado) {
     return (

@@ -6,7 +6,7 @@
 /* Botões onde mais se toca: alvo de 44 px. */
 .resultado .btn:not(.btn-link) { min-height: 44px; }
 
-/* «Refazer» no topo, junto do título. */
+/* "Refazer" no topo, junto do título. */
 .res-topo-acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 
 /* ── O retorno: primeiro bloco, com título de verdade e letra de leitura ── */
@@ -103,7 +103,7 @@
 .res-mk-txt.nao { color: var(--danger); }
 .res-pb-linha { margin: 0 0 6px; }
 
-/* ── Próximo passo: «Refazer» de novo no fim, com o foco (E4) e o exemplar (E3) ── */
+/* ── Próximo passo: "Refazer" de novo no fim, com o foco (E4) e o exemplar (E3) ── */
 .res-proximo {
   margin: 22px 0 0; padding: 20px 24px; border-radius: var(--radius-lg);
   background: var(--mint); border: 1px solid var(--mint-2);

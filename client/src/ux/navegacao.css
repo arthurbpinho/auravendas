@@ -1,5 +1,5 @@
-/* Lote «navegação» (08/12/2026): menu com quatro destinos, barra de baixo no
-   celular, início como painel, «Simular» e login. Só tokens de index.css. */
+/* Lote "navegação" (08/12/2026): menu com quatro destinos, barra de baixo no
+   celular, início como painel, "Simular" e login. Só tokens de index.css. */
 
 /* ── Pular para o conteúdo e foco do conteúdo ─────────── */
 .nav-pular {
@@ -10,7 +10,7 @@
 .nav-pular:focus { top: 12px; }
 .main-content:focus { outline: none; }
 
-/* ── Conta: «Sair» escrito ────────────────────────────── */
+/* ── Conta: "Sair" escrito ────────────────────────────── */
 .sidebar-user .btn-ghost.nav-sair {
   width: auto; min-height: 44px; padding: 0 12px; border-radius: 999px; gap: 6px;
   font-size: 13.5px; font-weight: 700;
@@ -32,7 +32,7 @@
 
 /* ── Início (08/12, acabamento) ───────────────────────────
    Três pesos, em ordem: a abertura escura com o próximo passo (a única ação
-   de agora), o caminho numerado num painel só, e «o que vem aí» como nota de
+   de agora), o caminho numerado num painel só, e "o que vem aí" como nota de
    rodapé, sem caixa. Cor da marca só no que é ação ou progresso. */
 
 /* Abertura: o fundo de capítulo da marca, como a faixa do início antigo. */
@@ -190,7 +190,7 @@
 
 /* ── Barra de baixo do celular ────────────────────────── */
 /* --ux-barra-inferior: altura ocupada pela barra (com a área segura), ou 0.
-   Outras telas usam para pôr barras fixas acima dela (ex.: «Começar» da preparação). */
+   Outras telas usam para pôr barras fixas acima dela (ex.: "Começar" da preparação). */
 :root { --ux-barra-inferior: 0px; }
 .nav-inferior { display: none; }
 
@@ -214,7 +214,7 @@
   .nav-inferior a.active { color: #fff; box-shadow: inset 0 3px 0 var(--aura); }
   .nav-inferior a.active svg { color: var(--aura); }
   /* Pela classe do layout (e não por :has), para valer em todo navegador. A área
-     segura já fica com a barra de baixo; a barra «Começar» da preparação não a soma de novo. */
+     segura já fica com a barra de baixo; a barra "Começar" da preparação não a soma de novo. */
   .app-layout.com-barra-inferior { --ux-barra-inferior: calc(59px + env(safe-area-inset-bottom)); }
   .app-layout.com-barra-inferior .prep-barra { padding-bottom: 14px; }
   .app-layout.com-barra-inferior .main-content { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }

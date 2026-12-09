@@ -1,5 +1,5 @@
 // Avaliar um atendimento real: a mesma avaliação das simulações, sobre uma
-// conversa de verdade. Em produção: aparece só no «O que vem aí» do início.
+// conversa de verdade. Em produção: aparece só no "O que vem aí" do início.
 export const ATENDIMENTO_REAL = {
   nome: 'Avaliar atendimento real',
   resumo:
@@ -46,7 +46,7 @@ export const SIMULACOES = [
 
 // ── Estado do vendedor, a partir da lista de /api/sessoes ─────────────────
 // Conta só as simulações feitas pelo próprio vendedor: sem as de outras
-// pessoas (o gestor recebe as de todos), sem a demonstração do «Como funciona»,
+// pessoas (o gestor recebe as de todos), sem a demonstração do "Como funciona",
 // sem o vendedor-IA e sem as da versão anterior.
 export function minhasSimulacoes(lista, userId) {
   return (lista || []).filter((s) => s.userId === userId && !s.legado && !s.demo && s.modo !== 'avatar');
@@ -93,8 +93,8 @@ export function proximoPasso(lista, userId) {
 }
 
 // Retornos já abertos a partir do início, guardados neste navegador. Enquanto
-// o servidor não marcar «lido», é o que permite trocar «Ler o retorno» por
-// «Refazer» como ação principal.
+// o servidor não marcar "lido", é o que permite trocar "Ler o retorno" por
+// "Refazer" como ação principal.
 const CHAVE_VISTOS = 'aura.retornosVistos';
 export function retornoVisto(id) {
   try { return (JSON.parse(localStorage.getItem(CHAVE_VISTOS)) || []).includes(id); } catch { return false; }

@@ -5,7 +5,7 @@ import { lerCfg, gravarCfg, ICONE_CANAL } from '../treino';
 import { estadoPorComprador, frasePorComprador } from '../simulacoes';
 import '../ux/navegacao.css';
 
-// «Simular»: a escolha do comprador. Um botão por cartão; o vendedor-IA é um
+// "Simular": a escolha do comprador. Um botão por cartão; o vendedor-IA é um
 // link. Os ajustes de bastidor (modo de avaliação, respostas rápidas,
 // bastidores) ficam só para o gestor.
 export default function Simulacoes({ user }) {

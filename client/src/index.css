@@ -215,7 +215,7 @@ select {
 [data-theme="dark"] .btn-outline:hover:not(:disabled) { border-color: var(--aura); background: var(--mint); }
 .btn-ghost { background: transparent; color: inherit; border-color: transparent; }
 .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
-/* Botão compacto: 38 px no mouse, 44 px no dedo (ver «Alvos de toque» no fim). */
+/* Botão compacto: 38 px no mouse, 44 px no dedo (ver "Alvos de toque" no fim). */
 .btn-sm { font-size: 14px; padding: 7px 14px; min-height: 38px; }
 .btn-lg { font-size: 16px; padding: 14px 28px; }
 .btn-link {
@@ -498,7 +498,7 @@ select {
 }
 
 /* ── Menos movimento ──────────────────────────────────── */
-/* Quem pede ao sistema «reduzir movimento» não vê pulsos, deslizes nem
+/* Quem pede ao sistema "reduzir movimento" não vê pulsos, deslizes nem
    transições; o círculo de carregamento continua girando, mais devagar,
    porque é o único sinal de que algo está acontecendo. */
 @media (prefers-reduced-motion: reduce) {
