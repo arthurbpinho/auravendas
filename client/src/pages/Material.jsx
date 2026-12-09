@@ -233,13 +233,15 @@ export default function Material() {
           </aside>
 
           <article className="v2-mat-doc">
-            <Markdown
-              text={texto}
-              semTituloPrincipal
-              ancoras
-              prefixo={prefixo}
-              fimDaSecao={fimDaSecao}
-            />
+            <div className="v2-mat-folha">
+              <Markdown
+                text={texto}
+                semTituloPrincipal
+                ancoras
+                prefixo={prefixo}
+                fimDaSecao={fimDaSecao}
+              />
+            </div>
             {etapasSemSecao.length > 0 && (
               <section className="v2-praticar-fim" aria-labelledby="praticar-titulo">
                 <h4 id="praticar-titulo">Praticar cada etapa</h4>
