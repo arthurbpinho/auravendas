@@ -8,11 +8,30 @@
   --v2m-fio: rgba(255, 255, 255, 0.10);
   --v2m-sobre: rgba(255, 255, 255, 0.05);
   --v2m-recuo: 24px;   /* margem esquerda comum: logo, itens, conta, rodapé */
+  /* v3: profundidade suave. A barra lateral e as barras do celular "pousam"
+     sobre o fundo com uma sombra difusa, em vez de só encostar nele. */
+  --v2m-sombra-lado: 1px 0 0 rgba(6, 47, 46, 0.05), 8px 0 28px rgba(6, 47, 46, 0.08);
+  --v2m-sombra-cima: 0 1px 0 rgba(6, 47, 46, 0.06), 0 6px 18px rgba(6, 47, 46, 0.14);
+  --v2m-sombra-baixo: 0 -1px 0 rgba(6, 47, 46, 0.06), 0 -6px 18px rgba(6, 47, 46, 0.12);
+  --v2m-sombra-gaveta: -16px 0 40px rgba(2, 21, 20, 0.28);
+  /* Fundo da página, em todas as telas: o tom levemente tingido de --bg (o
+     mesmo da referência que o dono aprovou), nunca branco chapado. Os cards
+     brancos das telas se destacam sobre ele. */
+  background: var(--bg);
 }
+[data-theme="dark"] .v2-moldura {
+  --v2m-sombra-lado: 8px 0 28px rgba(0, 0, 0, 0.32);
+  --v2m-sombra-cima: 0 6px 18px rgba(0, 0, 0, 0.4);
+  --v2m-sombra-baixo: 0 -6px 18px rgba(0, 0, 0, 0.36);
+  --v2m-sombra-gaveta: -16px 0 40px rgba(0, 0, 0, 0.5);
+}
+.v2-moldura > .main-content { background: transparent; }
 
 /* ── Barra lateral ────────────────────────────────────── */
-/* Sem o anel em degradê ao fundo: a barra é o verde de capítulo, liso. */
+/* Sem o anel em degradê ao fundo: a barra é o verde de capítulo, liso, com
+   uma sombra macia sobre o conteúdo. */
 .v2-moldura > .sidebar::before { content: none; display: none; }
+.v2-moldura > .sidebar { z-index: 2; box-shadow: var(--v2m-sombra-lado); }
 [data-theme="dark"] .v2-moldura > .sidebar { border-right: 1px solid var(--line); }
 
 .v2-moldura > .sidebar .sidebar-logo {
@@ -116,6 +135,7 @@
   /* Cabeçalho baixo: a marca à esquerda, "Menu" escrito à direita. */
   .v2-moldura > .app-topbar {
     min-height: 56px; gap: 12px; padding: 6px 6px 6px 16px; padding-top: max(6px, env(safe-area-inset-top));
+    box-shadow: var(--v2m-sombra-cima);
   }
   [data-theme="dark"] .v2-moldura > .app-topbar { border-bottom: 1px solid var(--line); }
   .v2-moldura > .app-topbar .mobile-topbar-logo { gap: 10px; font-size: 16px; min-width: 0; }
@@ -127,13 +147,13 @@
   }
   .v2-moldura > .app-topbar .hamburger-btn:focus-visible { outline-offset: -2px; }
 
-  /* A gaveta abre do lado do botão "Menu" (direita), sem sombra: o fundo
-     escurecido já separa. */
+  /* A gaveta abre do lado do botão "Menu" (direita). A sombra só existe aberta,
+     para não vazar na borda da tela quando ela está escondida. */
   .v2-moldura > .sidebar {
-    left: auto; right: 0; width: min(320px, 88vw);
+    z-index: 50; left: auto; right: 0; width: min(320px, 88vw);
     transform: translateX(100%); box-shadow: none; border-left: 1px solid var(--v2m-fio);
   }
-  .v2-moldura > .sidebar.open { transform: none; }
+  .v2-moldura > .sidebar.open { transform: none; box-shadow: var(--v2m-sombra-gaveta); }
   .v2-moldura > .sidebar .sidebar-logo { padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: 16px; }
   .v2-moldura > .sidebar .v2m-fechar {
     position: absolute; z-index: 1; top: max(10px, env(safe-area-inset-top)); right: 6px;
@@ -147,7 +167,7 @@
   .v2-moldura > .sidebar .sidebar-logo img { width: 34px; }
 
   /* Barra de baixo: o atual em branco, mais pesado, com um traço ciano curto. */
-  .v2-moldura > .nav-inferior { border-top: 1px solid var(--v2m-fio); }
+  .v2-moldura > .nav-inferior { border-top: 1px solid var(--v2m-fio); box-shadow: var(--v2m-sombra-baixo); }
   .v2-moldura > .nav-inferior a { position: relative; gap: 4px; font-size: 12.5px; font-weight: 700; }
   .v2-moldura > .nav-inferior a.active { box-shadow: none; color: #fff; font-weight: 800; }
   .v2-moldura > .nav-inferior a.active::before {

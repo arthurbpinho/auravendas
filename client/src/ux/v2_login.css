@@ -4,7 +4,17 @@
    Sem o anel em degradê: ele cortava a frase da marca (passava por cima de
    "retorno", no computador, e do título, no celular). O erro é texto junto
    dos campos, e os campos ficam marcados, em vez de uma caixa colorida.
-   Tudo com escopo em .v2-login; só tokens de index.css. */
+   Tudo com escopo em .v2-login; só tokens de index.css.
+   v3 (gosto do dono): o formulário vira um card branco, com sombra suave e
+   difusa, cantos arredondados e a faixa verde-escura da marca no alto, sobre
+   o fundo levemente tingido. A ajuda fica dentro do card, sob um fio fino.
+   O anel decorativo continua fora. */
+
+.v2-login {
+  --v2l-sombra: 0 1px 2px rgba(6, 47, 46, 0.05), 0 14px 36px rgba(6, 47, 46, 0.09);
+  background: var(--bg);
+}
+[data-theme="dark"] .v2-login { --v2l-sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.38); }
 
 /* ── Marca ───────────────────────────────────────────── */
 .v2-login .login-marca { padding: 48px 64px 40px; gap: 40px; }
@@ -31,7 +41,15 @@
 
 /* ── Formulário ──────────────────────────────────────── */
 .v2-login .login-form-lado { padding: 48px 40px; }
-.v2-login .login-card { max-width: 360px; }
+.v2-login .login-card {
+  max-width: 432px; padding: 36px 36px 30px;
+  background: var(--surface); border-radius: var(--radius-lg);
+  border-top: 4px solid var(--brand); box-shadow: var(--v2l-sombra);
+}
+/* No escuro a sombra some no fundo: um fio de borda segura o contorno. */
+[data-theme="dark"] .v2-login .login-card {
+  border: 1px solid var(--line); border-top: 4px solid var(--brand);
+}
 .v2-login .login-card h2 { margin: 0 0 8px; font-size: 30px; font-weight: 800; letter-spacing: -0.015em; }
 .v2-login .login-card .subtitle { margin: 0 0 30px; font-size: 15.5px; line-height: 1.55; }
 .v2-login .login-card form { gap: 18px; }
@@ -45,7 +63,7 @@
 
 /* Ajuda: nota de rodapé do formulário, separada por um fio. */
 .v2-login .v2-login-ajuda {
-  margin: 32px 0 0; padding-top: 18px; border-top: 1px solid var(--line);
+  margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--line);
   font-size: 14px; line-height: 1.55; color: var(--ink-soft);
 }
 
@@ -62,9 +80,9 @@
   .v2-login .login-marca p.nav-login-desc { font-size: 16px; line-height: 1.5; }
   .v2-login .v2-login-rodape { padding-top: 14px; }
   .v2-login .login-rodape { display: none; }
-  .v2-login .login-form-lado { align-items: flex-start; padding: 30px 20px 40px; }
-  .v2-login .login-card { max-width: 420px; }
+  .v2-login .login-form-lado { align-items: flex-start; padding: 20px 16px 36px; }
+  .v2-login .login-card { max-width: 440px; padding: 26px 22px 22px; }
   .v2-login .login-card h2 { font-size: 26px; }
   .v2-login .login-card .subtitle { margin-bottom: 24px; }
-  .v2-login .v2-login-ajuda { margin-top: 26px; }
+  .v2-login .v2-login-ajuda { margin-top: 22px; padding-top: 16px; }
 }
