@@ -154,20 +154,22 @@ export default function Inicio({ user }) {
                   return (
                     <li key={c.id} className={`nav-parada${feita ? ' feita' : ''}${trechoFeito ? ' trecho-feito' : ''}`}>
                       <span className="nav-parada-no" aria-hidden="true">{feita ? '✓' : ''}</span>
-                      <span className="nav-parada-marco" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                      <div className="nav-parada-corpo">
-                        <p className="nav-parada-etapa">
-                          <span className="nav-parada-icone" aria-hidden="true">{ICONE_CANAL[c.canal]}</span>
-                          {c.tipoRotulo}
-                        </p>
-                        <h4 className="nav-parada-nome">{c.nome}</h4>
-                        <p className="nav-parada-empresa">{c.empresa}</p>
-                        <p className="nav-parada-estado">{frasePorComprador(e)}</p>
-                        {liberado && (
-                          <Link className="btn btn-outline nav-parada-botao" to={`/compradores/${c.id}`} aria-label={`Simular com ${c.nome}`}>
-                            {feita ? 'Simular de novo' : 'Simular'}
-                          </Link>
-                        )}
+                      <div className="nav-parada-cartao">
+                        <span className="nav-parada-marco" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                        <div className="nav-parada-corpo">
+                          <p className="nav-parada-etapa">
+                            <span className="nav-parada-icone" aria-hidden="true">{ICONE_CANAL[c.canal]}</span>
+                            {c.tipoRotulo}
+                          </p>
+                          <h4 className="nav-parada-nome">{c.nome}</h4>
+                          <p className="nav-parada-empresa">{c.empresa}</p>
+                          <p className="nav-parada-estado">{frasePorComprador(e)}</p>
+                          {liberado && (
+                            <Link className="btn btn-outline nav-parada-botao" to={`/compradores/${c.id}`} aria-label={`Simular com ${c.nome}`}>
+                              {feita ? 'Simular de novo' : 'Simular'}
+                            </Link>
+                          )}
+                        </div>
                       </div>
                     </li>
                   );

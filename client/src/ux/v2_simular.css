@@ -1,50 +1,68 @@
-/* Simular, rodada visual v2 (08/12/2026).
-   Os três compradores como as paradas de um percurso, na mesma gramática de
-   "O caminho do cliente" do /inicio: um painel só, marco na linha, número
-   grande e fino, linha tracejada (por fazer) ou cheia (entre duas feitas).
-   Aqui cada parada traz o caso inteiro. Um botão cheio só: o da próxima
-   parada. Ajustes do gestor como um bloco recolhido entre fios, sem caixa.
-   Tudo com escopo em .v2-simular; só tokens de index.css. */
+/* Simular, rodada visual v3 (08/12/2026): mistura pelo gosto do dono.
+   Da vitrine antiga fica o cartão: branco, sombra suave e difusa, cantos
+   arredondados e a faixa verde-escura da marca no alto, sobre o fundo tingido.
+   Da v2 ficam a linha que liga os compradores ("O caminho do cliente"), o
+   número grande e fino, as linhas alinhadas entre as colunas e um botão cheio
+   só, o da próxima parada. A linha corre por fora, acima dos cartões: anel
+   vazio = por fazer; disco com o visto = feita; tracejada no trecho por fazer
+   e cheia entre duas paradas feitas. Os ajustes do gestor viram um cartão
+   recolhido. Tudo com escopo em .v2-simular; só tokens de index.css. */
 
-.v2-simular { --v2s-no: 20px; }
+.v2-simular {
+  --v2s-no: 20px;
+  --v2s-vao: 22px;   /* entre um cartão e o seguinte */
+  --v2s-recuo: 26px; /* recuo do conteúdo do cartão; o marco se alinha a ele */
+  --v2s-sombra: 0 1px 2px rgba(6, 47, 46, 0.05), 0 8px 24px rgba(6, 47, 46, 0.07);
+}
+[data-theme="dark"] .v2-simular { --v2s-sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.32); }
 
 /* ── Cabeçalho ───────────────────────────────────────── */
 .v2-simular .v2s-cabeca { margin: 0 0 32px; max-width: 760px; }
 .v2-simular .v2s-cabeca h2 { margin: 0 0 6px; font-size: 28px; font-weight: 800; line-height: 1.2; }
 .v2-simular .v2s-cabeca p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
 
-.v2-simular .v2s-percurso-titulo { margin: 0 0 14px; font-size: 20px; font-weight: 800; }
+.v2-simular .v2s-percurso-titulo { margin: 0 0 16px; font-size: 20px; font-weight: 800; }
 
-/* ── Carregando e vazio: o mesmo painel, sem conteúdo ─── */
+/* ── Carregando e vazio: um cartão sem conteúdo ──────── */
 .v2-simular .v2s-vazio {
   display: flex; align-items: center; justify-content: center; gap: 10px;
   margin: 0; padding: 44px 24px; text-align: center;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--v2s-sombra);
   font-size: 15px; line-height: 1.55; color: var(--ink-soft);
 }
 
 /* ── O percurso ──────────────────────────────────────── */
 .v2-simular .v2s-percurso {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--v2s-vao);
 }
-.v2-simular .v2s-parada { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 28px 26px 26px; }
+.v2-simular .v2s-parada { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-/* Marco na linha: anel vazio; feito = disco cheio com o visto. */
+/* Marco na linha, sobre o fundo da página, alinhado ao número do cartão. */
 .v2-simular .v2s-no {
-  position: relative; z-index: 1; flex: none; width: var(--v2s-no); height: var(--v2s-no); border-radius: 50%;
+  position: relative; z-index: 1; flex: none; width: var(--v2s-no); height: var(--v2s-no);
+  margin-left: var(--v2s-recuo); border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--surface); border: 2px solid var(--line-strong);
   font-size: 11px; font-weight: 800; line-height: 1; color: var(--on-brand);
 }
 .v2-simular .v2s-parada.feita .v2s-no { background: var(--brand); border-color: var(--brand); }
-/* O trecho até o marco seguinte (6 px de folga de cada lado). */
+/* O trecho até o marco seguinte (6 px de folga de cada lado), atravessando o vão. */
 .v2-simular .v2s-parada:not(:last-child)::after {
-  content: ""; position: absolute; top: 37px; left: 52px; right: -20px; height: 0;
+  content: ""; position: absolute; top: 9px; height: 0;
+  left: calc(var(--v2s-recuo) + var(--v2s-no) + 6px);
+  right: calc(-1 * (var(--v2s-vao) + var(--v2s-recuo) - 6px));
   border-top: 2px dashed var(--line-field);
 }
 .v2-simular .v2s-parada.trecho-feito::after { border-top-style: solid; border-top-color: var(--brand); }
+
+/* O cartão de cada comprador. */
+.v2-simular .v2s-cartao {
+  flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  padding: 24px 24px 24px var(--v2s-recuo);
+  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--brand);
+  border-radius: var(--radius-lg); box-shadow: var(--v2s-sombra);
+}
 
 .v2-simular .v2s-num {
   font-size: 34px; font-weight: 300; line-height: 1; letter-spacing: 0.01em; color: var(--aura-ink);
@@ -87,41 +105,50 @@
   font-size: 14.5px; line-height: 1.35; text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
 
-/* No computador, as paradas ficam lado a lado e cada linha do conteúdo
-   (etapa, nome e empresa, situação, caso, dados, estado, ação) se alinha entre
-   as colunas: o corpo some da grade e cada parada herda as linhas do painel. */
+/* No computador, os cartões ficam lado a lado e cada linha do conteúdo
+   (número, etapa, nome e empresa, situação, caso, dados, estado, ação) se
+   alinha entre as colunas: a parada e o cartão herdam as linhas do percurso
+   (marco + 8 linhas do cartão) e o corpo some da grade. */
 @media (min-width: 1101px) {
   .v2-simular .v2s-percurso { grid-template-rows: repeat(9, auto); }
   .v2-simular .v2s-parada {
-    grid-row: span 9; display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr);
-    gap: 0; padding: 28px 24px 26px 26px;
+    grid-row: span 9; display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); gap: 0;
+  }
+  .v2-simular .v2s-no { margin-bottom: 14px; }
+  .v2-simular .v2s-cartao {
+    grid-row: 2 / span 8; display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); gap: 0;
+    padding: 24px 24px 26px var(--v2s-recuo);
   }
   .v2-simular .v2s-corpo { display: contents; }
-  .v2-simular .v2s-num { margin: 14px 0 16px; }
+  .v2-simular .v2s-num { margin: 0 0 18px; }
   .v2-simular .v2s-resumo { margin-bottom: 20px; }
   .v2-simular .v2s-meta { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .v2-simular .v2s-acoes { align-self: end; }
 }
 
-/* ── Ajustes do gestor: recolhidos entre dois fios ───── */
-.v2-simular .v2s-gestor { margin-top: 40px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+/* ── Ajustes do gestor: um cartão recolhido ──────────── */
+.v2-simular .v2s-gestor {
+  margin-top: 36px; padding: 0 24px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--v2s-sombra);
+}
 .v2-simular .v2s-gestor summary {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px;
-  min-height: 52px; padding: 15px 0 13px 26px; position: relative;
+  min-height: 56px; padding: 17px 0 15px 26px; position: relative;
   list-style: none; cursor: pointer; border-radius: var(--radius-sm);
 }
+.v2-simular .v2s-gestor[open] summary { border-bottom: 1px solid var(--line); border-radius: 0; }
 .v2-simular .v2s-gestor summary::-webkit-details-marker { display: none; }
 /* Seta: aponta para a direita fechado, para baixo aberto. */
 .v2-simular .v2s-gestor summary::before {
-  content: ""; position: absolute; left: 4px; top: 22px; width: 7px; height: 7px;
+  content: ""; position: absolute; left: 4px; top: 24px; width: 7px; height: 7px;
   border-right: 2px solid var(--ink-soft); border-bottom: 2px solid var(--ink-soft);
   transform: rotate(-45deg); transition: transform 0.15s;
 }
-.v2-simular .v2s-gestor[open] summary::before { transform: rotate(45deg); top: 20px; }
+.v2-simular .v2s-gestor[open] summary::before { transform: rotate(45deg); top: 22px; }
 .v2-simular .v2s-gestor summary:focus-visible { outline: none; box-shadow: var(--ring); }
 .v2-simular .v2s-gestor-titulo { font-size: 16px; font-weight: 800; color: var(--ink); }
 .v2-simular .v2s-gestor-nota { font-size: 14px; color: var(--ink-faint); }
-.v2-simular .v2s-gestor-corpo { display: grid; gap: 22px; padding: 6px 0 26px 26px; max-width: 900px; }
+.v2-simular .v2s-gestor-corpo { display: grid; gap: 22px; padding: 20px 0 24px 26px; max-width: 900px; }
 
 .v2-simular .v2s-gestor .modo-aval label { border-width: 1px; }
 .v2-simular .v2s-gestor .modo-aval label.ativo { border-color: var(--brand); }
@@ -136,20 +163,20 @@
 /* ── Nota de rodapé ──────────────────────────────────── */
 .v2-simular .v2s-nota { margin: 28px 0 0; max-width: 70ch; font-size: 14px; line-height: 1.6; color: var(--ink-faint); }
 
-/* Até 1100 px o percurso fica em pé: marcos à esquerda, a linha desce de um ao outro. */
+/* Até 1100 px o percurso fica em pé: a linha desce pela esquerda, de um marco
+   ao seguinte, e os cartões ficam à direita dela. */
 @media (max-width: 1100px) {
-  .v2-simular .v2s-percurso { grid-auto-flow: row; grid-auto-columns: auto; }
+  .v2-simular .v2s-percurso { grid-auto-flow: row; grid-auto-columns: auto; row-gap: 16px; }
   .v2-simular .v2s-parada {
-    display: grid; grid-template-columns: var(--v2s-no) minmax(0, 1fr); grid-template-areas: "no num" ". corpo";
-    gap: 10px 16px; padding: 22px 24px 24px 18px;
+    display: grid; grid-template-columns: var(--v2s-no) minmax(0, 1fr); column-gap: 14px; align-items: start;
   }
-  .v2-simular .v2s-parada + .v2s-parada { border-top: 1px solid var(--line); }
-  .v2-simular .v2s-no { grid-area: no; align-self: center; }
-  .v2-simular .v2s-num { grid-area: num; font-size: 28px; }
-  .v2-simular .v2s-corpo { grid-area: corpo; }
-  /* Marco a 26 px do topo (22 + (28 - 20) / 2); a linha vai de 6 px abaixo dele até 6 px antes do seguinte. */
+  /* Marco na altura do número: 4 (faixa) + 22 (respiro) + 28 / 2 - 10 = 30 px. */
+  .v2-simular .v2s-no { margin: 30px 0 0; }
+  .v2-simular .v2s-cartao { gap: 12px; padding: 22px 24px 24px; }
+  .v2-simular .v2s-num { font-size: 28px; }
+  /* A linha vai de 6 px abaixo do marco até 6 px antes do seguinte (vão de 16 px). */
   .v2-simular .v2s-parada:not(:last-child)::after {
-    top: 52px; bottom: -20px; left: 27px; right: auto; width: 0; height: auto;
+    top: 56px; bottom: -40px; left: 9px; right: auto; width: 0; height: auto;
     border-top: none; border-left: 2px dashed var(--line-field);
   }
   .v2-simular .v2s-parada.trecho-feito::after { border-left-style: solid; border-left-color: var(--brand); }
@@ -160,15 +187,18 @@
 @media (max-width: 768px) {
   .v2-simular .v2s-cabeca { margin-bottom: 24px; }
   .v2-simular .v2s-cabeca h2 { font-size: 24px; }
-  .v2-simular .v2s-percurso { border-radius: var(--radius); }
-  .v2-simular .v2s-parada { column-gap: 14px; padding: 20px 16px 20px 14px; }
+  .v2-simular .v2s-percurso { row-gap: 14px; }
+  .v2-simular .v2s-parada { column-gap: 12px; }
+  /* 4 + 20 + 24 / 2 - 10 = 26 px. */
+  .v2-simular .v2s-no { margin-top: 26px; }
+  .v2-simular .v2s-cartao { padding: 20px 16px; border-radius: var(--radius); }
   .v2-simular .v2s-num { font-size: 24px; }
-  /* Marco a 22 px do topo (20 + (24 - 20) / 2). */
-  .v2-simular .v2s-parada:not(:last-child)::after { top: 48px; bottom: -16px; left: 23px; }
+  .v2-simular .v2s-parada:not(:last-child)::after { top: 52px; bottom: -34px; }
   .v2-simular .v2s-nome { font-size: 19px; }
   .v2-simular .v2s-situacao { margin-top: 12px; }
   .v2-simular .v2s-acoes { align-items: stretch; }
   .v2-simular .v2s-acoes .btn:not(.btn-link) { width: 100%; }
+  .v2-simular .v2s-gestor { padding: 0 16px; border-radius: var(--radius); }
   .v2-simular .v2s-gestor summary { padding-left: 24px; }
   .v2-simular .v2s-gestor-corpo { padding-left: 0; }
 }

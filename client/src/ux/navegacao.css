@@ -32,8 +32,8 @@
 
 /* ── Início (08/12, acabamento) ───────────────────────────
    Três pesos, em ordem: a abertura escura com o próximo passo (a única ação
-   de agora), o caminho numerado num painel só, e "o que vem aí" como nota de
-   rodapé, sem caixa. Cor da marca só no que é ação ou progresso. */
+   de agora), o caminho numerado em cartões ligados por uma linha, e "o que vem aí"
+   como nota de rodapé discreta. Cor da marca só no que é ação ou progresso. */
 
 /* Abertura: o fundo de capítulo da marca, como a faixa do início antigo. */
 .nav-abertura {
@@ -70,31 +70,48 @@
 .nav-proximo-acoes .btn-primary:hover:not(:disabled) { background: #2fcbc6; color: var(--deep); }
 .nav-proximo-acoes .btn-link { color: var(--aura); }
 
-/* O caminho do cliente: um percurso. Cada parada tem um marco na linha;
-   a linha liga um marco ao seguinte. Tracejada = trecho ainda por fazer;
-   cheia na cor da marca = trecho entre duas paradas já feitas. */
+/* v3 (08/12, gosto do dono): cada parada é um cartão branco com sombra suave,
+   cantos arredondados e a faixa verde-escura da marca no alto, sobre o fundo
+   tingido. A linha do caminho corre por fora, acima dos cartões: um marco por
+   parada (anel vazio = por fazer; disco com o visto = feita), tracejada no
+   trecho por fazer e cheia na cor da marca entre duas paradas feitas. */
+.nav-inicio {
+  --nav-sombra: 0 1px 2px rgba(6, 47, 46, 0.05), 0 8px 24px rgba(6, 47, 46, 0.07);
+  --nav-vao: 20px;   /* entre um cartão e o seguinte */
+  --nav-recuo: 26px; /* recuo do conteúdo do cartão; o marco se alinha a ele */
+}
+[data-theme="dark"] .nav-inicio { --nav-sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.32); }
+.nav-abertura { box-shadow: var(--nav-sombra); }
+
 .nav-caminho .secao-titulo { margin-top: 40px; }
 .nav-caminho .secao-titulo a { font-size: 14.5px; }
 .nav-caminho-lista {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--nav-vao);
 }
-.nav-parada { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 28px 26px 26px; }
-/* Marco na linha: anel vazio; feito = disco cheio com o visto. */
+.nav-parada { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* Marco na linha, sobre o fundo da página, alinhado ao número do cartão. */
 .nav-parada-no {
-  position: relative; z-index: 1; flex: none; width: 20px; height: 20px; border-radius: 50%;
+  position: relative; z-index: 1; flex: none; width: 20px; height: 20px; margin-left: var(--nav-recuo); border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--surface); border: 2px solid var(--line-strong);
   font-size: 11px; font-weight: 800; line-height: 1; color: var(--on-brand);
 }
 .nav-parada.feita .nav-parada-no { background: var(--brand); border-color: var(--brand); }
-/* O trecho até o marco seguinte (6 px de folga de cada lado). */
+/* O trecho até o marco seguinte (6 px de folga de cada lado), atravessando o vão. */
 .nav-parada:not(:last-child)::after {
-  content: ""; position: absolute; top: 37px; left: 52px; right: -20px; height: 0;
+  content: ""; position: absolute; top: 9px; height: 0;
+  left: calc(var(--nav-recuo) + 26px); right: calc(-1 * (var(--nav-vao) + var(--nav-recuo) - 6px));
   border-top: 2px dashed var(--line-field);
 }
 .nav-parada.trecho-feito::after { border-top-style: solid; border-top-color: var(--brand); }
+
+.nav-parada-cartao {
+  flex: 1; display: flex; flex-direction: column; gap: 14px;
+  padding: 24px 24px 26px var(--nav-recuo);
+  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--brand);
+  border-radius: var(--radius-lg); box-shadow: var(--nav-sombra);
+}
 .nav-parada-marco {
   display: flex; align-items: center; gap: 10px;
   font-size: 34px; font-weight: 300; line-height: 1; letter-spacing: 0.01em; color: var(--aura-ink);
@@ -115,13 +132,19 @@
 }
 .nav-parada.feita .nav-parada-estado { color: var(--ink); font-weight: 700; }
 .nav-parada-botao { align-self: flex-start; min-height: 44px; }
+/* A nota do material respira depois dos cartões. */
+.nav-caminho + .nav-nota { margin-top: 22px; }
 
-/* O que vem aí: nota de rodapé, sem caixa e sem cor da marca. Nome à
-   esquerda, resumo à direita, uma linha fina entre os itens. */
+/* O que vem aí: nota de rodapé, discreta. Uma moldura de fio só, sem fundo,
+   sem sombra e sem cor da marca, para os fios entre os itens ficarem dentro
+   de um bloco. Nome à esquerda, resumo à direita. */
 .nav-em-breve { margin-top: 56px; max-width: 920px; }
-.nav-em-breve .secao-titulo { margin: 0 0 4px; }
+.nav-em-breve .secao-titulo { margin: 0 0 8px; }
 .nav-em-breve .secao-titulo h3 { font-size: 15px; font-weight: 800; color: var(--ink-soft); }
-.nav-em-breve-lista { list-style: none; margin: 0; padding: 0; }
+.nav-em-breve-lista {
+  list-style: none; margin: 0; padding: 2px 22px;
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+}
 .nav-em-breve-lista li {
   display: grid; grid-template-columns: 240px 1fr; gap: 4px 28px;
   padding: 12px 0; border-bottom: 1px solid var(--line);
@@ -130,19 +153,18 @@
 .nav-em-breve-lista h4 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--ink-soft); }
 .nav-em-breve-lista p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-faint); }
 
-/* Até 1100 px o caminho fica em pé: marcos à esquerda, a linha desce de um ao outro. */
+/* Até 1100 px o caminho fica em pé: a linha desce pela esquerda, de um marco
+   ao seguinte, e os cartões ficam à direita dela. */
 @media (max-width: 1100px) {
-  .nav-caminho-lista { grid-auto-flow: row; grid-auto-columns: auto; }
-  .nav-parada {
-    display: grid; grid-template-columns: 20px 1fr; grid-template-areas: "no marco" ". corpo";
-    gap: 10px 16px; padding: 20px 22px 20px 18px;
-  }
-  .nav-parada-no { grid-area: no; align-self: center; }
-  .nav-parada-marco { grid-area: marco; font-size: 28px; }
-  .nav-parada-corpo { grid-area: corpo; }
-  /* Marco a 24 px do topo (20 + (28 - 20) / 2); a linha vai de 6 px abaixo dele até 6 px antes do seguinte. */
+  .nav-caminho-lista { grid-auto-flow: row; grid-auto-columns: auto; row-gap: 16px; }
+  .nav-parada { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+  /* Marco na altura do número: 4 (faixa) + 22 (respiro) + 28 / 2 - 10 = 30 px. */
+  .nav-parada-no { margin: 30px 0 0; }
+  .nav-parada-cartao { gap: 10px; padding: 22px 22px 22px; }
+  .nav-parada-marco { font-size: 28px; }
+  /* A linha vai de 6 px abaixo do marco até 6 px antes do seguinte (vão de 16 px). */
   .nav-parada:not(:last-child)::after {
-    top: 50px; bottom: -18px; left: 27px; right: auto; width: 0; height: auto;
+    top: 56px; bottom: -40px; left: 9px; right: auto; width: 0; height: auto;
     border-top: none; border-left: 2px dashed var(--line-field);
   }
   .nav-parada.trecho-feito::after { border-left-style: solid; border-left-color: var(--brand); }
@@ -157,12 +179,16 @@
   .nav-proximo-acoes { gap: 10px 20px; }
   .nav-caminho .secao-titulo { margin: 32px 0 8px; flex-wrap: wrap; row-gap: 0; }
   .nav-caminho .secao-titulo a { display: inline-flex; align-items: center; min-height: 44px; }
-  .nav-parada { column-gap: 14px; padding: 18px 16px 18px 14px; }
+  .nav-caminho-lista { row-gap: 14px; }
+  .nav-parada { column-gap: 12px; }
+  /* 4 + 20 + 24 / 2 - 10 = 26 px. */
+  .nav-parada-no { margin-top: 26px; }
+  .nav-parada-cartao { padding: 20px 16px 20px; border-radius: var(--radius); }
   .nav-parada-marco { font-size: 24px; }
-  /* Marco a 20 px do topo (18 + (24 - 20) / 2). */
-  .nav-parada:not(:last-child)::after { top: 46px; bottom: -14px; left: 23px; }
+  .nav-parada:not(:last-child)::after { top: 52px; bottom: -34px; }
   .nav-parada-nome { font-size: 19px; }
   .nav-em-breve { margin-top: 44px; }
+  .nav-em-breve-lista { padding: 2px 16px; }
   .nav-em-breve-lista li { grid-template-columns: 1fr; }
 }
 

@@ -127,37 +127,39 @@ export default function Simulacoes({ user }) {
               return (
                 <li key={c.id} className={`v2s-parada${feita ? ' feita' : ''}${trechoFeito ? ' trecho-feito' : ''}`}>
                   <span className="v2s-no" aria-hidden="true">{feita ? '✓' : ''}</span>
-                  <span className="v2s-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                  <div className="v2s-corpo">
-                    <p className="v2s-etapa">
-                      <span className="v2s-icone" aria-hidden="true">{ICONE_CANAL[c.canal]}</span>
-                      {c.tipoRotulo}
-                    </p>
-                    <div className="v2s-quem">
-                      <h4 className="v2s-nome">{c.nome}</h4>
-                      <p className="v2s-empresa">{c.empresa}</p>
-                    </div>
-                    <p className="v2s-situacao">{c.situacao}</p>
-                    <p className="v2s-resumo">{c.resumo}</p>
-                    <dl className="v2s-meta">
-                      <div><dt>Canal</dt><dd>{c.canalNome}, {c.duracao}</dd></div>
-                      <div><dt>Dificuldade</dt><dd>{c.dificuldade}</dd></div>
-                    </dl>
-                    <p className="v2s-estado">{sessoes ? frasePorComprador(e) : ' '}</p>
-                    <div className="v2s-acoes">
-                      <button
-                        className={`btn ${destaque ? 'btn-primary' : 'btn-outline'}`}
-                        disabled={!prontos.conversa}
-                        onClick={() => navigate(`/compradores/${c.id}`)}
-                        aria-label={`Conversar com ${c.nome}`}
-                      >
-                        Conversar
-                      </button>
-                      {prontos.avatar && (
-                        <button className="btn btn-link v2s-assistir" onClick={(ev) => abrirAssistir(c, ev)}>
-                          Assistir o vendedor-IA nesta conversa
+                  <div className="v2s-cartao">
+                    <span className="v2s-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                    <div className="v2s-corpo">
+                      <p className="v2s-etapa">
+                        <span className="v2s-icone" aria-hidden="true">{ICONE_CANAL[c.canal]}</span>
+                        {c.tipoRotulo}
+                      </p>
+                      <div className="v2s-quem">
+                        <h4 className="v2s-nome">{c.nome}</h4>
+                        <p className="v2s-empresa">{c.empresa}</p>
+                      </div>
+                      <p className="v2s-situacao">{c.situacao}</p>
+                      <p className="v2s-resumo">{c.resumo}</p>
+                      <dl className="v2s-meta">
+                        <div><dt>Canal</dt><dd>{c.canalNome}, {c.duracao}</dd></div>
+                        <div><dt>Dificuldade</dt><dd>{c.dificuldade}</dd></div>
+                      </dl>
+                      <p className="v2s-estado">{sessoes ? frasePorComprador(e) : ' '}</p>
+                      <div className="v2s-acoes">
+                        <button
+                          className={`btn ${destaque ? 'btn-primary' : 'btn-outline'}`}
+                          disabled={!prontos.conversa}
+                          onClick={() => navigate(`/compradores/${c.id}`)}
+                          aria-label={`Conversar com ${c.nome}`}
+                        >
+                          Conversar
                         </button>
-                      )}
+                        {prontos.avatar && (
+                          <button className="btn btn-link v2s-assistir" onClick={(ev) => abrirAssistir(c, ev)}>
+                            Assistir o vendedor-IA nesta conversa
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </li>
