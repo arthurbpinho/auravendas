@@ -30,65 +30,124 @@
 .nav-cabeca-link svg { width: 18px; height: 18px; }
 .nav-nota { color: var(--ink-soft); font-size: 14.5px; margin: 14px 0 0; }
 
-/* ── Próximo passo ────────────────────────────────────── */
-.nav-proximo {
-  background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--brand);
-  border-radius: var(--radius-lg); padding: 20px 24px; box-shadow: var(--shadow-sm);
-}
-.nav-proximo-aviso { border-left-color: var(--warn); }
-.nav-proximo-rotulo {
-  margin: 0 0 6px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--aura-ink);
-}
-.nav-proximo-frase { margin: 0; font-size: 18px; line-height: 1.5; color: var(--ink); }
-.nav-proximo-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 16px; }
-.nav-proximo-acoes .btn { min-height: 44px; }
+/* ── Início (08/12, acabamento) ───────────────────────────
+   Três pesos, em ordem: a abertura escura com o próximo passo (a única ação
+   de agora), o caminho numerado num painel só, e «o que vem aí» como nota de
+   rodapé, sem caixa. Cor da marca só no que é ação ou progresso. */
 
-/* ── O caminho do cliente (prospecção → proposta → renovação) ── */
+/* Abertura: o fundo de capítulo da marca, como a faixa do início antigo. */
+.nav-abertura {
+  --focus: var(--aura);
+  --ring: 0 0 0 2px var(--chapter), 0 0 0 4px var(--aura);
+  background: var(--chapter); color: var(--chapter-ink);
+  border-radius: var(--radius-lg); padding: 26px 36px 32px;
+}
+[data-theme="dark"] .nav-abertura { border: 1px solid var(--line); }
+.nav-abertura-cabeca {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px;
+  padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.nav-abertura-cabeca h2 { margin: 0; color: #fff; font-size: 26px; font-weight: 800; }
+.nav-abertura-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  font-size: 15px; color: var(--aura);
+}
+.nav-abertura-link svg { width: 18px; height: 18px; }
+.nav-abertura .nav-carregando { justify-content: flex-start; padding: 8px 0; color: var(--chapter-soft); }
+
+/* Próximo passo, dentro da abertura. */
+.nav-proximo-rotulo {
+  margin: 0 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--aura);
+}
+.nav-proximo-aviso .nav-proximo-rotulo { color: #e2a54e; }
+.nav-proximo-frase { margin: 0; max-width: 34em; font-size: 22px; line-height: 1.45; color: var(--chapter-ink); }
+.nav-proximo-frase b { color: #fff; font-weight: 800; }
+.nav-proximo-frase a { color: var(--aura); }
+.nav-proximo-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 22px; }
+.nav-proximo-acoes .btn { min-height: 44px; }
+.nav-proximo-acoes .btn-primary { background: var(--aura); color: var(--deep); padding: 10px 24px; }
+.nav-proximo-acoes .btn-primary:hover:not(:disabled) { background: #2fcbc6; color: var(--deep); }
+.nav-proximo-acoes .btn-link { color: var(--aura); }
+
+/* O caminho do cliente: um painel, três paradas numeradas, divididas por
+   linhas finas. A barra no alto de cada parada é o progresso. */
+.nav-caminho .secao-titulo { margin-top: 40px; }
 .nav-caminho .secao-titulo a { font-size: 14.5px; }
 .nav-caminho-lista {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; position: relative;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
 }
-.nav-parada { position: relative; display: flex; flex-direction: column; gap: 12px; }
-/* Linha que liga uma parada à seguinte. */
-.nav-parada:not(:last-child)::after {
-  content: ""; position: absolute; top: 20px; left: 52px; right: -18px; height: 2px; background: var(--line-strong);
+.nav-parada {
+  display: flex; flex-direction: column; gap: 14px; padding: 24px 26px 26px;
+  box-shadow: inset 0 3px 0 var(--line);
 }
-.nav-parada.feita:not(:last-child)::after { background: var(--brand); }
+.nav-parada + .nav-parada { border-left: 1px solid var(--line); }
+.nav-parada.feita { box-shadow: inset 0 3px 0 var(--brand); }
 .nav-parada-marco {
-  position: relative; z-index: 1; width: 42px; height: 42px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--surface); border: 2px solid var(--line-strong); color: var(--ink-soft);
-  font-weight: 800; font-size: 17px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 34px; font-weight: 300; line-height: 1; letter-spacing: 0.01em; color: var(--aura-ink);
+  font-variant-numeric: tabular-nums;
 }
-.nav-parada.feita .nav-parada-marco { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
-.nav-parada-corpo {
-  flex: 1; display: flex; flex-direction: column; gap: 4px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 16px 18px;
-}
+.nav-parada-check { font-size: 17px; font-weight: 800; color: var(--success); }
+.nav-parada-corpo { flex: 1; display: flex; flex-direction: column; }
 .nav-parada-etapa {
-  margin: 0; display: flex; align-items: center; gap: 6px;
-  font-size: 12.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--aura-ink);
+  margin: 0 0 10px; display: flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--aura-ink);
 }
+.nav-parada-icone { display: inline-flex; }
 .nav-parada-icone svg { width: 16px; height: 16px; }
-.nav-parada-nome { margin: 2px 0 0; font-size: 18px; font-weight: 800; }
-.nav-parada-nome span { font-weight: 600; color: var(--ink-soft); font-size: 15px; }
-.nav-parada-estado { margin: 2px 0 10px; font-size: 15px; color: var(--ink-soft); flex: 1; }
-.nav-parada.feita .nav-parada-estado { color: var(--ink); font-weight: 600; }
+.nav-parada-nome { margin: 0; font-size: 21px; font-weight: 800; }
+.nav-parada-empresa { margin: 2px 0 0; font-size: 14.5px; font-weight: 600; color: var(--ink-soft); }
+.nav-parada-estado {
+  flex: 1; margin: 16px 0 18px; padding-top: 12px; border-top: 1px solid var(--line);
+  font-size: 14.5px; color: var(--ink-soft);
+}
+.nav-parada.feita .nav-parada-estado { color: var(--ink); font-weight: 700; }
 .nav-parada-botao { align-self: flex-start; min-height: 44px; }
 
-/* ── O que vem aí (sem botão) ─────────────────────────── */
-.nav-em-breve { margin-top: 44px; }
-.nav-em-breve-lista {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
-}
+/* O que vem aí: nota de rodapé, sem caixa e sem cor da marca. Nome à
+   esquerda, resumo à direita, uma linha fina entre os itens. */
+.nav-em-breve { margin-top: 56px; max-width: 920px; }
+.nav-em-breve .secao-titulo { margin: 0 0 4px; }
+.nav-em-breve .secao-titulo h3 { font-size: 15px; font-weight: 800; color: var(--ink-soft); }
+.nav-em-breve-lista { list-style: none; margin: 0; padding: 0; }
 .nav-em-breve-lista li {
-  border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 14px 16px; background: var(--surface-2);
+  display: grid; grid-template-columns: 240px 1fr; gap: 4px 28px;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
 }
-.nav-em-breve-lista h4 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--ink); }
-.nav-em-breve-lista p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
+.nav-em-breve-lista li:last-child { border-bottom: none; }
+.nav-em-breve-lista h4 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--ink-soft); }
+.nav-em-breve-lista p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-faint); }
+
+/* Até 1100 px o caminho fica em pé: número à esquerda, linha fina entre as paradas. */
+@media (max-width: 1100px) {
+  .nav-caminho-lista { grid-auto-flow: row; grid-auto-columns: auto; }
+  .nav-parada {
+    display: grid; grid-template-columns: 52px 1fr; gap: 0 14px; padding: 20px 22px 22px 18px;
+    box-shadow: inset 3px 0 0 var(--line);
+  }
+  .nav-parada.feita { box-shadow: inset 3px 0 0 var(--brand); }
+  .nav-parada + .nav-parada { border-left: none; border-top: 1px solid var(--line); }
+  .nav-parada-marco { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 28px; }
+  .nav-parada-estado { margin: 12px 0 14px; }
+}
+
+@media (max-width: 768px) {
+  .nav-abertura { padding: 20px 18px 24px; border-radius: var(--radius); }
+  .nav-abertura-cabeca { padding-bottom: 12px; margin-bottom: 18px; }
+  .nav-abertura-cabeca h2 { font-size: 23px; }
+  .nav-proximo-frase { font-size: 19px; }
+  .nav-proximo-acoes { gap: 10px 20px; }
+  .nav-caminho .secao-titulo { margin: 32px 0 8px; flex-wrap: wrap; row-gap: 0; }
+  .nav-caminho .secao-titulo a { display: inline-flex; align-items: center; min-height: 44px; }
+  .nav-parada { grid-template-columns: 40px 1fr; padding: 18px 16px 18px 14px; }
+  .nav-parada-marco { font-size: 24px; }
+  .nav-parada-nome { font-size: 19px; }
+  .nav-em-breve { margin-top: 44px; }
+  .nav-em-breve-lista li { grid-template-columns: 1fr; }
+}
 
 /* ── Simular: cartões com um botão só ─────────────────── */
 .nav-card-estado { margin: 0 0 12px; font-size: 14.5px; font-weight: 700; color: var(--ink-soft); }
@@ -144,13 +203,6 @@
   .app-layout.com-barra-inferior .main-content { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 
   .nav-cabeca h2 { font-size: 24px; }
-  .nav-proximo { padding: 18px 16px; }
-  .nav-proximo-frase { font-size: 17px; }
-
-  /* O caminho vira vertical, com a linha à esquerda. */
-  .nav-caminho-lista { grid-template-columns: 1fr; gap: 14px; }
-  .nav-parada { flex-direction: row; align-items: flex-start; }
-  .nav-parada:not(:last-child)::after { top: 42px; bottom: -14px; left: 20px; right: auto; width: 2px; height: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

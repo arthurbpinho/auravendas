@@ -118,19 +118,22 @@ export default function Inicio({ user }) {
   const emProducao = SIMULACOES.filter((s) => s.status === 'em_producao');
 
   return (
-    <div className="nav-pagina">
-      <header className="nav-cabeca">
-        <h2>{primeiroNome ? `Olá, ${primeiroNome}` : 'Início'}</h2>
-        <Link to="/como-funciona" className="nav-cabeca-link">{ICONS.comoJogar} Como funciona</Link>
-      </header>
+    <div className="nav-pagina nav-inicio">
+      <div className="nav-abertura">
+        <header className="nav-abertura-cabeca">
+          <h2>{primeiroNome ? `Olá, ${primeiroNome}` : 'Início'}</h2>
+          <Link to="/como-funciona" className="nav-abertura-link">{ICONS.comoJogar} Como funciona</Link>
+        </header>
+        {!carregado && !error && <Carregando />}
+        {carregado && (
+          <ProximoPasso passo={passo} primeiro={compradores[0]} liberado={liberado} isAdmin={isAdmin} />
+        )}
+      </div>
 
       {error && <div className="alert error">{error}</div>}
 
-      {!carregado && !error && <Carregando />}
-
       {carregado && (
         <>
-          <ProximoPasso passo={passo} primeiro={compradores[0]} liberado={liberado} isAdmin={isAdmin} />
           {erroSessoes && (
             <p className="nav-nota">Não deu para carregar suas simulações anteriores ({erroSessoes}). O resto da página funciona.</p>
           )}
@@ -147,13 +150,17 @@ export default function Inicio({ user }) {
                   const feita = !!(e && e.feitas > 0);
                   return (
                     <li key={c.id} className={`nav-parada${feita ? ' feita' : ''}`}>
-                      <span className="nav-parada-marco" aria-hidden="true">{feita ? '✓' : i + 1}</span>
+                      <span className="nav-parada-marco" aria-hidden="true">
+                        {String(i + 1).padStart(2, '0')}
+                        {feita && <span className="nav-parada-check">✓</span>}
+                      </span>
                       <div className="nav-parada-corpo">
                         <p className="nav-parada-etapa">
                           <span className="nav-parada-icone" aria-hidden="true">{ICONE_CANAL[c.canal]}</span>
                           {c.tipoRotulo}
                         </p>
-                        <h4 className="nav-parada-nome">{c.nome}<span>, {c.empresa}</span></h4>
+                        <h4 className="nav-parada-nome">{c.nome}</h4>
+                        <p className="nav-parada-empresa">{c.empresa}</p>
                         <p className="nav-parada-estado">{frasePorComprador(e)}</p>
                         {liberado && (
                           <Link className="btn btn-outline nav-parada-botao" to={`/compradores/${c.id}`} aria-label={`Simular com ${c.nome}`}>
