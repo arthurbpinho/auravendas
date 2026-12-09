@@ -1,174 +1,217 @@
-/* Histórico (/conversas), rodada visual v2 (08/12/2026).
-   "Meus retornos" (vendedor) e "Retornos da equipe" (gestor), lidos como um documento:
-   cada comprador abre com um fio forte e o nome; cada tentativa é uma linha inteira
-   clicável, com a nota como o único número grande. Sem cartões, sem pílulas.
-   Só tokens de index.css (claro e escuro); tudo no escopo de .v2-historico. */
+/* Histórico (/conversas), rodada visual v3 (08/12/2026): mistura pelo gosto do dono.
+   Volta a tabela da versão antiga (uma linha por conversa, os nomes à vista), agora dentro
+   de um card com sombra suave e a faixa verde-escura no alto. Da v2 ficam: os filtros
+   Minhas/Assistidas/Todas, o vendedor para o gestor, a contagem, a ação de cada linha e a
+   evolução da nota (diferença para a tentativa anterior). Novos: busca e filtro de situação.
+   Só tokens de index.css (claro e escuro); tudo no escopo de .v3-historico. */
 
-.v2-historico {
-  --v2h-largura: 960px;
-  --v2h-col-quando: 12.5rem;
-  --v2h-col-nota: 6.5rem;
-  --v2h-col-acao: 8rem;
-  --v2h-ativo: var(--brand);
-  --v2h-fio-forte: var(--ink);
+.v3-historico {
+  --v3h-faixa: var(--brand);
+  --v3h-sombra: 0 1px 2px rgba(6, 47, 46, 0.04), 0 10px 30px rgba(6, 47, 46, 0.07);
+  --v3h-ativo: var(--brand);
+  --v3h-px: 18px;
 }
-/* No escuro, o fio forte em branco puro pesa demais: desce para o cinza do texto secundário. */
-[data-theme="dark"] .v2-historico { --v2h-ativo: var(--aura-ink); --v2h-fio-forte: var(--ink-soft); }
+/* No escuro, a faixa fica no verde-escuro da marca (o ciano do tema gritaria) e a sombra afunda. */
+[data-theme="dark"] .v3-historico {
+  --v3h-faixa: #0b5f5c;
+  --v3h-sombra: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.32);
+  --v3h-ativo: var(--aura-ink);
+}
 
-.v2-historico .v2h-sr {
+.v3-historico .v3h-sr {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* ── Controles: abas de texto sobre um fio, contagem à direita ── */
-.v2-historico .v2h-controles {
-  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 28px;
-  max-width: var(--v2h-largura);
-  border-bottom: 1px solid var(--line);
-}
-.v2-historico .v2h-filtro { display: flex; gap: 24px; }
-.v2-historico .v2h-filtro button {
-  min-height: var(--tap); margin: 0 0 -1px; padding: 0 2px;
-  border: 0; border-bottom: 2px solid transparent; border-radius: 0;
-  background: none; color: var(--ink-soft);
-  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
-}
-.v2-historico .v2h-filtro button:hover { color: var(--ink); }
-.v2-historico .v2h-filtro button.ativo { color: var(--ink); border-bottom-color: var(--v2h-ativo); }
-.v2-historico .v2h-filtro button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
-
-.v2-historico .v2h-vendedor {
-  display: inline-flex; align-items: center; gap: 10px; padding-bottom: 6px;
-  font-size: 14px; font-weight: 700; color: var(--ink-soft);
-}
-.v2-historico .v2h-vendedor select {
-  min-height: var(--tap); padding: 0 32px 0 12px; border: 1px solid var(--line-field); border-radius: var(--radius-sm);
-  background-color: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600;
-}
-.v2-historico .v2h-vendedor select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-
-.v2-historico .v2h-contagem {
-  margin: 0 0 0 auto; padding-bottom: 12px;
-  font-size: 14px; color: var(--ink-faint); font-variant-numeric: tabular-nums;
+/* ── O card ─────────────────────────────────────────── */
+.v3-historico .v3h-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--v3h-faixa);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--v3h-sombra);
+  overflow: hidden;
+  margin-bottom: 18px;
 }
 
 /* ── Estados: carregando, vazio ─────────────────────── */
-.v2-historico .v2h-estado {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
-  max-width: var(--v2h-largura); padding: 28px 0 8px;
+.v3-historico .v3h-estado {
+  display: flex; align-items: center; gap: 10px;
+  padding: 28px var(--v3h-px); font-size: 15px; color: var(--ink-soft);
 }
-.v2-historico .v2h-estado p { margin: 0; font-size: 17px; color: var(--ink); }
-.v2-historico .v2h-carregando {
-  flex-direction: row; align-items: center; gap: 10px;
-  font-size: 15px; color: var(--ink-soft);
+.v3-historico .v3h-vazio { flex-direction: column; align-items: flex-start; gap: 16px; }
+.v3-historico .v3h-vazio p { margin: 0; font-size: 17px; color: var(--ink); }
+
+/* ── Barra: busca, vendedor, situação ───────────────── */
+.v3-historico .v3h-barra {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px;
+  padding: 18px var(--v3h-px) 14px;
 }
-
-/* ── Grupo por comprador ────────────────────────────── */
-.v2-historico .v2h-grupos { max-width: var(--v2h-largura); }
-.v2-historico .v2h-grupo { margin-top: 40px; }
-.v2-historico .v2h-grupo:first-child { margin-top: 28px; }
-
-.v2-historico .v2h-grupo-topo {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 40px;
-  padding: 16px 0 14px;
-  border-top: 2px solid var(--v2h-fio-forte);
+.v3-historico .v3h-busca {
+  position: relative; flex: 1 1 280px; min-width: 0; margin: 0;
 }
-.v2-historico .v2h-grupo-vendedor {
-  margin: 0 0 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-soft);
+.v3-historico .v3h-lupa {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--ink-faint); pointer-events: none;
 }
-.v2-historico .v2h-grupo-topo h3 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.25; color: var(--ink); }
-.v2-historico .v2h-grupo-sub { margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); }
-
-/* A evolução das notas, sem caixa: rótulo, a sequência e o saldo. */
-.v2-historico .v2h-evolucao { text-align: right; }
-.v2-historico .v2h-evolucao p {
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 2px 12px;
-  margin: 0; font-size: 14px; color: var(--ink-soft);
+.v3-historico .v3h-busca input {
+  width: 100%; min-height: var(--tap); padding: 0 12px 0 38px;
+  font-size: 15px; background: var(--surface-2);
+  border: 1px solid var(--line-field); border-radius: var(--radius);
 }
-.v2-historico .v2h-evolucao p + p { margin-top: 4px; }
-.v2-historico .v2h-evolucao-notas { font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.v2-historico .v2h-evolucao-notas b { font-size: 17px; font-weight: 800; color: var(--ink); }
-.v2-historico .v2h-evolucao-dif { font-weight: 700; }
-.v2-historico .v2h-evolucao-dif.v2h-sobe { color: var(--success); }
-.v2-historico .v2h-evolucao-dif.v2h-desce { color: var(--warn); }
+.v3-historico .v3h-busca input:focus-visible,
+.v3-historico .v3h-campo select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-/* ── Tentativas: uma linha inteira por tentativa ────── */
-.v2-historico .v2h-tentativas { list-style: none; margin: 0; padding: 0; }
-.v2-historico .v2h-tentativa { border-top: 1px solid var(--line); }
-.v2-historico .v2h-tentativa:last-child { border-bottom: 1px solid var(--line); }
-
-.v2-historico .v2h-linha {
-  display: grid;
-  grid-template-columns: var(--v2h-col-quando) minmax(0, 1fr) var(--v2h-col-nota) var(--v2h-col-acao);
-  grid-template-areas: "quando detalhes nota acao";
-  align-items: center; column-gap: 20px;
-  min-height: 64px; padding: 12px 8px;
-  color: var(--ink); text-decoration: none;
-  transition: background 0.15s;
+.v3-historico .v3h-campo {
+  display: flex; flex-direction: column; gap: 4px; margin: 0;
+  font-size: 13px; font-weight: 700; color: var(--ink-soft);
 }
-.v2-historico .v2h-linha:hover { background: var(--surface-2); }
-.v2-historico .v2h-linha:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--radius-sm); }
-
-.v2-historico .v2h-quando { grid-area: quando; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.v2-historico .v2h-titulo { font-size: 16px; font-weight: 800; }
-.v2-historico .v2h-data { font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-
-.v2-historico .v2h-detalhes {
-  grid-area: detalhes; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0;
-  font-size: 14px; color: var(--ink-soft); min-width: 0;
-}
-.v2-historico .v2h-detalhes > span:not(.v2h-sr) + span::before { content: "·"; margin: 0 8px; color: var(--ink-faint); }
-.v2-historico .v2h-situacao { font-weight: 700; color: var(--ink); }
-.v2-historico .v2h-situacao-em_andamento,
-.v2-historico .v2h-situacao-encerrada,
-.v2-historico .v2h-situacao-avaliando { color: var(--aura-ink); }
-.v2-historico .v2h-situacao-erro_avaliacao { color: var(--warn); }
-.v2-historico .v2h-aviso { font-weight: 700; color: var(--warn); }
-
-.v2-historico .v2h-nota { grid-area: nota; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.v2-historico .v2h-nota b { font-size: 28px; font-weight: 300; line-height: 1; letter-spacing: -0.02em; color: var(--ink); }
-.v2-historico .v2h-nota small { font-size: 13px; color: var(--ink-faint); }
-.v2-historico .v2h-sem-nota { font-size: 18px; color: var(--ink-faint); }
-
-.v2-historico .v2h-acao {
-  grid-area: acao; justify-self: end; white-space: nowrap;
-  font-size: 15px; font-weight: 700; color: var(--ink-soft);
-}
-.v2-historico .v2h-acao::after { content: " →"; }
-.v2-historico .v2h-linha:hover .v2h-acao { color: var(--v2h-ativo); text-decoration: underline; text-underline-offset: 4px; }
-/* A conversa ainda aberta é a ação que espera o vendedor: só ela leva a cor da marca. */
-.v2-historico .v2h-aberta .v2h-acao { color: var(--v2h-ativo); }
-
-/* ── Telas médias: a coluna do quando estreita ──────── */
-@media (max-width: 1100px) {
-  .v2-historico { --v2h-col-quando: 10.5rem; --v2h-col-nota: 5.5rem; --v2h-col-acao: 7.5rem; }
-  .v2-historico .v2h-linha { column-gap: 14px; }
+.v3-historico .v3h-campo select {
+  min-height: var(--tap); min-width: 11rem; padding: 0 32px 0 12px;
+  border: 1px solid var(--line-field); border-radius: var(--radius);
+  background-color: var(--surface); color: var(--ink);
+  font: inherit; font-size: 15px; font-weight: 600;
 }
 
-/* ── Celular: duas linhas por tentativa ─────────────── */
+/* ── Sub-barra: abas e contagem ─────────────────────── */
+.v3-historico .v3h-subbarra {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px;
+  padding: 0 var(--v3h-px) 14px;
+}
+.v3-historico .v3h-filtro {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.v3-historico .v3h-filtro button {
+  min-height: 38px; padding: 0 16px;
+  border: 0; border-radius: calc(var(--radius) - 3px);
+  background: none; color: var(--ink-soft);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.v3-historico .v3h-filtro button:hover { color: var(--ink); }
+.v3-historico .v3h-filtro button.ativo { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm), 0 0 0 1px var(--line); }
+.v3-historico .v3h-filtro button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.v3-historico .v3h-contagem { margin: 0; font-size: 14px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+.v3-historico .v3h-sem-resultado {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+  padding: 24px var(--v3h-px) 28px; border-top: 1px solid var(--line);
+}
+.v3-historico .v3h-sem-resultado p { margin: 0; font-size: 16px; color: var(--ink); }
+
+/* ── A tabela ───────────────────────────────────────── */
+.v3-historico .v3h-rolagem { overflow-x: auto; }
+.v3-historico .v3h-tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+.v3-historico .v3h-tabela th,
+.v3-historico .v3h-tabela td {
+  padding: 13px 12px; text-align: left; vertical-align: middle;
+  border-top: 1px solid var(--line);
+}
+.v3-historico .v3h-tabela th:first-child,
+.v3-historico .v3h-tabela td:first-child { padding-left: var(--v3h-px); }
+.v3-historico .v3h-tabela th:last-child,
+.v3-historico .v3h-tabela td:last-child { padding-right: var(--v3h-px); }
+.v3-historico .v3h-tabela thead th {
+  padding-top: 10px; padding-bottom: 10px;
+  background: var(--surface-2); color: var(--ink-soft);
+  font-size: 13px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.v3-historico .v3h-tabela .v3h-num { text-align: right; }
+
+.v3-historico .v3h-tabela tbody tr { position: relative; transition: background 0.15s; }
+.v3-historico .v3h-tabela tbody tr:hover { background: var(--surface-2); }
+
+.v3-historico .v3h-data { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v3-historico .v3h-dia { display: block; color: var(--ink); font-weight: 600; }
+.v3-historico .v3h-hora { display: block; font-size: 13px; color: var(--ink-soft); }
+
+.v3-historico .v3h-vendedor { font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+.v3-historico .v3h-comprador { min-width: 12rem; }
+/* O nome do comprador é o link da linha; o ::after estica o alvo para a linha inteira. */
+.v3-historico .v3h-abrir {
+  font-size: 15px; font-weight: 800; color: var(--ink); text-decoration: none;
+}
+.v3-historico .v3h-abrir::after { content: ""; position: absolute; inset: 0; }
+.v3-historico .v3h-abrir:focus-visible { outline: none; }
+.v3-historico .v3h-abrir:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--radius-sm); }
+.v3-historico tr:hover .v3h-abrir { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.v3-historico .v3h-sub { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-soft); }
+
+.v3-historico .v3h-quem { color: var(--ink); }
+
+.v3-historico .v3h-situacao { white-space: nowrap; }
+.v3-historico .v3h-st { font-weight: 700; color: var(--ink); }
+.v3-historico .v3h-st-em_andamento,
+.v3-historico .v3h-st-encerrada,
+.v3-historico .v3h-st-avaliando { color: var(--aura-ink); }
+.v3-historico .v3h-st-erro_avaliacao { color: var(--warn); }
+.v3-historico .v3h-aviso {
+  display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--warn);
+}
+
+.v3-historico .v3h-nota { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v3-historico .v3h-nota b { font-size: 19px; font-weight: 800; color: var(--ink); }
+.v3-historico .v3h-dif { display: block; font-size: 12px; font-weight: 700; }
+.v3-historico .v3h-sobe { color: var(--success); }
+.v3-historico .v3h-desce { color: var(--warn); }
+.v3-historico .v3h-traco { color: var(--ink-faint); }
+
+.v3-historico .v3h-acao {
+  white-space: nowrap; text-align: right;
+  font-size: 14px; font-weight: 700; color: var(--ink-soft);
+}
+.v3-historico tr:hover .v3h-acao { color: var(--v3h-ativo); }
+/* A conversa ainda aberta é a que espera o vendedor: só ela leva a cor da marca. */
+.v3-historico .v3h-aberta .v3h-acao { color: var(--v3h-ativo); }
+
+.v3-historico .v3h-rotulo-celular { display: none; }
+
+/* ── Telas médias: menos respiro lateral ────────────── */
+@media (max-width: 1180px) {
+  .v3-historico { --v3h-px: 16px; }
+  .v3-historico .v3h-tabela th,
+  .v3-historico .v3h-tabela td { padding-left: 10px; padding-right: 10px; }
+}
+
+/* ── Celular: cada linha vira um bloco ──────────────── */
 @media (max-width: 760px) {
-  .v2-historico .v2h-controles { gap: 4px 20px; }
-  .v2-historico .v2h-filtro { width: 100%; gap: 0; }
-  .v2-historico .v2h-filtro button { flex: 1; padding: 0 4px; }
-  .v2-historico .v2h-vendedor { padding: 8px 0 4px; }
-  .v2-historico .v2h-contagem { margin-left: 0; width: 100%; padding: 2px 0 10px; }
+  .v3-historico .v3h-card { border-radius: var(--radius); }
+  .v3-historico .v3h-barra { padding-top: 16px; }
+  .v3-historico .v3h-busca { flex-basis: 100%; }
+  .v3-historico .v3h-campo { flex: 1 1 140px; }
+  .v3-historico .v3h-campo select { min-width: 0; width: 100%; }
+  .v3-historico .v3h-filtro { width: 100%; }
+  .v3-historico .v3h-filtro button { flex: 1; min-height: var(--tap); padding: 0 6px; }
+  .v3-historico .v3h-sem-resultado .btn { width: 100%; white-space: normal; }
+  .v3-historico .v3h-vazio .btn { width: 100%; white-space: normal; }
 
-  .v2-historico .v2h-grupo { margin-top: 32px; }
-  .v2-historico .v2h-grupo-topo { flex-direction: column; align-items: flex-start; }
-  .v2-historico .v2h-grupo-topo h3 { font-size: 20px; }
-  .v2-historico .v2h-evolucao { text-align: left; }
-  .v2-historico .v2h-evolucao p { justify-content: flex-start; }
-
-  .v2-historico .v2h-linha {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "quando nota" "detalhes acao";
-    row-gap: 8px; column-gap: 12px; padding: 14px 4px;
+  .v3-historico .v3h-tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .v3-historico .v3h-tabela,
+  .v3-historico .v3h-tabela tbody { display: block; }
+  .v3-historico .v3h-tabela tbody tr {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0;
+    padding: 14px var(--v3h-px) 14px; border-top: 1px solid var(--line);
   }
-  .v2-historico .v2h-nota b { font-size: 26px; }
-  .v2-historico .v2h-sem-nota { display: none; }
-  /* Sem os pontos entre os dados: no celular eles quebram linha e o ponto ficaria no começo. */
-  .v2-historico .v2h-detalhes { gap: 2px 12px; }
-  .v2-historico .v2h-detalhes > span:not(.v2h-sr) + span::before { content: none; }
-  .v2-historico .v2h-acao { align-self: end; }
-  .v2-historico .v2h-estado .btn { width: 100%; white-space: normal; }
+  .v3-historico .v3h-tabela tbody td { display: block; padding: 0; border: 0; }
+  .v3-historico .v3h-tabela tbody td:first-child,
+  .v3-historico .v3h-tabela tbody td:last-child { padding: 0; }
+
+  /* 1ª linha: comprador e nota; 2ª: vendedor; 3ª: data e conversa; 4ª: situação e ação. */
+  .v3-historico .v3h-comprador { order: 1; flex: 1 1 60%; min-width: 0; }
+  .v3-historico .v3h-nota { order: 2; flex: 0 0 auto; padding-left: 12px; text-align: right; }
+  .v3-historico .v3h-nota b { font-size: 22px; }
+  .v3-historico .v3h-traco { display: none; }
+  .v3-historico .v3h-vendedor { order: 3; flex: 1 1 100%; font-size: 13px; }
+  .v3-historico .v3h-data { order: 4; flex: 1 1 100%; font-size: 13px; color: var(--ink-soft); }
+  .v3-historico .v3h-dia, .v3-historico .v3h-hora { display: inline; font-weight: 400; color: var(--ink-soft); font-size: 13px; }
+  .v3-historico .v3h-data .v3h-sr { position: static; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
+  .v3-historico .v3h-conversa { order: 5; flex: 1 1 100%; font-size: 13px; color: var(--ink-soft); }
+  .v3-historico .v3h-quem { color: var(--ink-soft); }
+  .v3-historico .v3h-conversa .v3h-sub { display: inline; margin: 0; }
+  .v3-historico .v3h-conversa .v3h-sub::before { content: " · "; }
+  .v3-historico .v3h-situacao { order: 6; flex: 1 1 50%; margin-top: 6px; white-space: normal; }
+  .v3-historico .v3h-aviso { display: inline; margin-left: 8px; }
+  .v3-historico .v3h-acao { order: 7; flex: 0 0 auto; margin-top: 6px; }
 }
