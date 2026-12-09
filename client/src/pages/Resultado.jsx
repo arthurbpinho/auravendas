@@ -6,6 +6,7 @@ import RichText from '../components/RichText';
 import { Turnos, Fala, lerCfg, gravarCfg, MODO_AVAL_ROTULO } from '../treino';
 import { STATUS_ROTULO, dataHora } from './Conversas';
 import '../ux/resultado.css';
+import '../ux/v2_resultado.css';
 
 function fmt1(x) { return x == null ? '–' : (Math.round(x * 10) / 10).toFixed(1).replace('.', ','); }
 const POSICOES = [1, 2, 3, 4, 5];
@@ -92,8 +93,9 @@ function Passos({ A, modoPb }) {
         const estado = p.feito ? 'feito' : i === iAtual ? 'atual' : 'depois';
         return (
           <li key={p.id} className={estado} aria-current={estado === 'atual' ? 'step' : undefined}>
+            <span className="v2-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span className="v2-passo-nome">{p.nome}</span>
             <span className="res-passo-st">{estado === 'feito' ? 'feito' : estado === 'atual' ? 'agora' : 'a seguir'}</span>
-            <span>{p.nome}</span>
           </li>
         );
       })}
@@ -201,7 +203,7 @@ function Etapas({ A }) {
 
 function Legado({ s, isAdmin }) {
   return (
-    <div className="resultado">
+    <div className="resultado v2-resultado">
       <div className="page-header">
         <div className="eyebrow"><Link to="/conversas">{isAdmin ? 'Retornos da equipe' : 'Meus retornos'}</Link> · versão anterior</div>
         <h2>{s.comprador.nome}</h2>
@@ -325,7 +327,12 @@ export default function Resultado({ user }) {
 
   if (!s) {
     return error
-      ? <div className="alert error">{error}</div>
+      ? (
+        <div className="v2-resultado v2-falha">
+          <div className="alert error" role="alert">{error}</div>
+          <Link className="v2-link" to="/conversas">{isAdmin ? 'Voltar aos retornos da equipe' : 'Voltar a Meus retornos'}</Link>
+        </div>
+      )
       : <div className="card nav-carregando" role="status"><span className="spinner" aria-hidden="true" /> <span>Carregando a conversa…</span></div>;
   }
   if (s.legado) return <Legado s={s} isAdmin={isAdmin} />;
@@ -356,7 +363,7 @@ export default function Resultado({ user }) {
   const foco = manual && fraco ? { id: fraco.id, nome: fraco.nome, definicao: fraco.definicao } : null;
 
   return (
-    <div className="resultado">
+    <div className="resultado v2-resultado">
       <div className="page-header">
         <div className="eyebrow">
           <Link to={s.bancada ? '/admin/bancada' : '/conversas'}>{s.bancada ? 'Bancada de testes' : isAdmin ? 'Retornos da equipe' : 'Meus retornos'}</Link> · {STATUS_ROTULO[s.status] || s.status}
@@ -367,7 +374,7 @@ export default function Resultado({ user }) {
         </p>
         {podeRefazer && !avaliando && (
           <div className="res-topo-acoes">
-            <button className="btn btn-primary" onClick={novaConversa}>{rotuloRefazer}</button>
+            <button className="btn btn-outline" onClick={novaConversa}>{rotuloRefazer}</button>
           </div>
         )}
         <div className="ornament" />
@@ -447,29 +454,80 @@ export default function Resultado({ user }) {
         </section>
       )}
 
-      {retornoPronto && (
-        <>
-          {(A.aviso || []).length > 0 && (
-            <div className="aviso-grave" role="note">
-              <h3>{souDono ? 'Você afirmou algo que o portfólio não sustenta' : 'Afirmação que o portfólio não sustenta'}</h3>
-              <ul>{A.aviso.map((x, i) => <li key={i}><RichText text={x} /></li>)}</ul>
-              <p className="res-aviso-pe">
-                O que o portfólio diz: <Link to="/material/portfolio">abrir o portfólio</Link>. O aviso não muda a nota.
-              </p>
-            </div>
-          )}
+      {retornoPronto && (A.aviso || []).length > 0 && (
+        <div className="aviso-grave" role="note">
+          <h3>{souDono ? 'Você afirmou algo que o portfólio não sustenta' : 'Afirmação que o portfólio não sustenta'}</h3>
+          <ul>{A.aviso.map((x, i) => <li key={i}><RichText text={x} /></li>)}</ul>
+          <p className="res-aviso-pe">
+            O que o portfólio diz: <Link to="/material/portfolio">abrir o portfólio</Link>. O aviso não muda a nota.
+          </p>
+        </div>
+      )}
 
-          <div className="res-resumo">
-            <p className="res-nota">
-              Nota desta conversa: <b>{nota} de 100</b>
-              {notaAnt != null && (
-                <span className="res-nota-ant"> · na tentativa anterior com {c.curto}: {notaAnt} ({notaAnt === nota ? 'igual' : sinal(nota - notaAnt)})</span>
+      {/* O que sustenta o retorno, recolhido: critérios, etapas e a conversa. */}
+      <div className="v2-detalhes">
+        {retornoPronto && A.criterios.some((x) => x.status === 'ok') && (
+          <details className="det-av">
+            <summary>
+              <span className="v2-sum-titulo">Ver a venda, critério por critério{Aant ? ', com a tentativa anterior' : ''}</span>
+              <small>{criteriosOk.length} critérios, do mais fraco ao mais forte</small>
+              <span className="v2-seta" aria-hidden="true" />
+            </summary>
+            <Criterios A={A} anteriores={anteriores} />
+          </details>
+        )}
+        {retornoPronto && (modoPb || A.playbook != null) && A.etapas.some((x) => x.status === 'ok') && (
+          <details className="det-av">
+            <summary>
+              <span className="v2-sum-titulo">Ver a estrutura, etapa por etapa</span>
+              <small>{A.etapas.filter((x) => x.status === 'ok').length} etapas do playbook</small>
+              <span className="v2-seta" aria-hidden="true" />
+            </summary>
+            {!modoPb && !isAdmin && A.playbook != null && (
+              <p className="sub res-pb-linha">Conferida pelas etapas do playbook, esta conversa ficaria com {A.playbook} de 100 (estrutura 70%, venda 30%).</p>
+            )}
+            <Etapas A={A} />
+          </details>
+        )}
+
+        <details className="det-av">
+          <summary>
+            <span className="v2-sum-titulo">Ver a conversa</span>
+            <small>{s.trocas} trocas com {c.curto}</small>
+            <span className="v2-seta" aria-hidden="true" />
+          </summary>
+          {isAdmin && (
+            <label className="toggle-estado" style={{ margin: '10px 0' }}>
+              <input type="checkbox" checked={cfg.bastidores} onChange={(e) => setCfg(gravarCfg({ bastidores: e.target.checked }))} />
+              Mostrar bastidores do comprador
+            </label>
+          )}
+          <div className={`palco palco-leitura ${c.canal}`}>
+            <div className="palco-msgs">
+              {s.turnos.length ? <Turnos sessao={s} bastidores={bastidores} nomeVendedor={souDono ? 'Você' : 'Vendedor'} /> : (
+                <p className="palco-vazio">A conversa não teve mensagens.</p>
               )}
-            </p>
+            </div>
+          </div>
+          {c.previa && c.canal !== 'whatsapp' && <p className="muted"><Fala texto={`${c.curto}: [${c.previa.dia}, ${c.previa.hora}] ${c.previa.texto}`} /></p>}
+        </details>
+      </div>
+
+      {/* A nota fecha a avaliação: depois do retorno e do que o sustenta. */}
+      {retornoPronto && (
+        <section className="v2-nota" aria-labelledby="titulo-nota">
+          <h2 id="titulo-nota">Nota desta conversa</h2>
+          <div className="v2-nota-corpo">
+            <p className="v2-nota-valor"><b>{nota}</b> de 100</p>
+            {notaAnt != null && (
+              <p className="v2-nota-ant">
+                Na tentativa anterior com {c.curto}: {notaAnt} ({notaAnt === nota ? 'igual' : sinal(nota - notaAnt)})
+              </p>
+            )}
             <p className="res-nota-como">
               {modoPb
                 ? <>Estrutura pelo playbook: {fmt1(A.metodo)} de 10 (vale 70%) · Venda nos critérios: {fmt1(A.venda)} de 10 (vale 30%){A.geral != null ? <> · Só pelos critérios de venda: {A.geral} de 100</> : null}</>
-                : <>Média dos {criteriosOk.length} critérios de venda, detalhados abaixo.</>}
+                : <>Média dos {criteriosOk.length} critérios de venda, detalhados acima.</>}
             </p>
           </div>
 
@@ -479,13 +537,13 @@ export default function Resultado({ user }) {
               <p>
                 <strong>Com o playbook, a nota seria {A.playbook}.</strong> Na versão final, a estrutura da conversa
                 conferida contra o playbook vale 70% (aqui, {fmt1(A.metodo)}) e a venda vale 30% ({fmt1(A.venda)}).
-                As etapas estão em “Ver a estrutura, etapa por etapa”.
+                As etapas estão em "Ver a estrutura, etapa por etapa".
               </p>
             </div>
           )}
           {!modoPb && A.playbook == null && A.verPlaybook === 'rodando' && (
-            <div className="card">
-              <h3 style={{ marginTop: 0 }}>Conferindo pelo playbook</h3>
+            <div className="v2-pb-rodando">
+              <h3>Conferindo pelo playbook</h3>
               {isAdmin
                 ? <Progresso itens={A.etapas.map((x) => ({ ...x, tipo: 'etapa' }))} />
                 : <p className="sub" role="status">{A.etapas.filter((x) => x.status === 'ok').length} de {A.etapas.length} etapas conferidas. Leva alguns minutos.</p>}
@@ -504,42 +562,8 @@ export default function Resultado({ user }) {
               </button>
             </div>
           )}
-        </>
+        </section>
       )}
-
-      {retornoPronto && A.criterios.some((x) => x.status === 'ok') && (
-        <details className="det-av">
-          <summary>Ver a venda, critério por critério{Aant ? ', com a tentativa anterior' : ''}</summary>
-          <Criterios A={A} anteriores={anteriores} />
-        </details>
-      )}
-      {retornoPronto && (modoPb || A.playbook != null) && A.etapas.some((x) => x.status === 'ok') && (
-        <details className="det-av">
-          <summary>Ver a estrutura, etapa por etapa</summary>
-          {!modoPb && !isAdmin && A.playbook != null && (
-            <p className="sub res-pb-linha">Conferida pelas etapas do playbook, esta conversa ficaria com {A.playbook} de 100 (estrutura 70%, venda 30%).</p>
-          )}
-          <Etapas A={A} />
-        </details>
-      )}
-
-      <details className="det-av">
-        <summary>Ver a conversa</summary>
-        {isAdmin && (
-          <label className="toggle-estado" style={{ margin: '10px 0' }}>
-            <input type="checkbox" checked={cfg.bastidores} onChange={(e) => setCfg(gravarCfg({ bastidores: e.target.checked }))} />
-            Mostrar bastidores do comprador
-          </label>
-        )}
-        <div className={`palco palco-leitura ${c.canal}`}>
-          <div className="palco-msgs">
-            {s.turnos.length ? <Turnos sessao={s} bastidores={bastidores} nomeVendedor={souDono ? 'Você' : 'Vendedor'} /> : (
-              <p className="palco-vazio">A conversa não teve mensagens.</p>
-            )}
-          </div>
-        </div>
-        {c.previa && c.canal !== 'whatsapp' && <p className="muted"><Fala texto={`${c.curto}: [${c.previa.dia}, ${c.previa.hora}] ${c.previa.texto}`} /></p>}
-      </details>
 
       {podeRefazer && !avaliando && (
         <section className="res-proximo" aria-labelledby="titulo-proximo">
