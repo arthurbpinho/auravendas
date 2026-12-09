@@ -1,0 +1,274 @@
+/* /equipe, "Dados da equipe". Rodada v3 (08/12/2026): mistura pelo gosto do dono.
+   Da tela antiga: os blocos em cards (branco, sombra suave e difusa, cantos
+   arredondados), os quatro números em cards e um card por vendedor, com a
+   faixa verde-escura no alto. Da v2: a forma dos textos de leitura (comentário
+   com rótulos numa coluna e o "Próximo treino" com o fio da marca), a linha
+   "média" no ranking, a escala e o contraste do mapa, os números tabulares.
+   Tudo com escopo em .v2-equipe; só tokens de index.css. */
+
+.v2-equipe {
+  --v2eq-nome: 132px;   /* coluna do nome no ranking */
+  --v2eq-valor: 44px;   /* coluna do número nas barras */
+  --v2eq-faixa: 52%;    /* quanto de teal a nota 10 ganha além dos 10% da nota 0 */
+  --v2eq-sombra: 0 1px 2px rgba(6, 47, 46, 0.05), 0 6px 22px rgba(6, 47, 46, 0.08);
+  --v2eq-borda: rgba(6, 47, 46, 0.06);
+}
+/* No escuro o texto é claro: a faixa para antes para manter 4,5:1. */
+[data-theme="dark"] .v2-equipe {
+  --v2eq-faixa: 44%;
+  --v2eq-sombra: 0 1px 3px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --v2eq-borda: var(--line);
+}
+.v2-equipe .v2eq-celula {
+  background: color-mix(in srgb, var(--brand) calc(10% + var(--f, 0) * var(--v2eq-faixa)), var(--surface));
+  color: var(--ink);
+}
+
+/* O card comum a todos os blocos. */
+.v2-equipe .v2eq-card,
+.v2-equipe .v2eq-resumo > div,
+.v2-equipe .v2eq-painel,
+.v2-equipe .v2eq-ficha,
+.v2-equipe .v2eq-vazio,
+.v2-equipe .v2eq-carregando {
+  background: var(--surface); border: 1px solid var(--v2eq-borda); border-radius: var(--radius-lg);
+  box-shadow: var(--v2eq-sombra);
+}
+
+/* ── Faixa de exemplo, carregando e vazio ─────────────── */
+.v2-equipe .v2eq-exemplo {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px;
+  margin: 0 0 20px; padding: 12px 16px;
+  background: var(--surface); border-radius: var(--radius); border-left: 4px solid var(--warn);
+  box-shadow: var(--v2eq-sombra);
+}
+.v2-equipe .v2eq-exemplo p { margin: 0; font-size: 15px; color: var(--ink); }
+.v2-equipe .v2eq-carregando { justify-content: flex-start; padding: 22px 24px; margin-bottom: 18px; }
+.v2-equipe .v2eq-vazio {
+  text-align: center; padding: 40px 24px; margin: 0 0 24px; border-top: 4px solid var(--brand);
+}
+.v2-equipe .v2eq-vazio h3 { margin: 0 0 8px; font-size: 21px; font-weight: 800; }
+.v2-equipe .v2eq-vazio p { margin: 0 auto 20px; font-size: 16px; line-height: 1.6; color: var(--ink-soft); max-width: 56ch; }
+
+/* ── Os quatro números, cada um num card ──────────────── */
+.v2-equipe .v2eq-resumo {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0 0 20px;
+}
+.v2-equipe .v2eq-resumo > div { padding: 16px 20px 18px; min-width: 0; }
+.v2-equipe .v2eq-resumo > .v2eq-resumo-principal { border-top: 4px solid var(--brand); }
+.v2-equipe .v2eq-resumo dt { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin: 0 0 6px; }
+.v2-equipe .v2eq-resumo dd {
+  margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums;
+}
+.v2-equipe .v2eq-resumo dd b { font-size: 34px; font-weight: 300; line-height: 1.05; letter-spacing: -0.01em; color: var(--ink); }
+.v2-equipe .v2eq-resumo dd small { font-size: 14px; font-weight: 600; color: var(--ink-faint); }
+.v2-equipe .v2eq-resumo-principal dd b { font-weight: 400; color: var(--brand); }
+[data-theme="dark"] .v2-equipe .v2eq-resumo-principal dd b { color: var(--aura-ink); }
+.v2-equipe .v2eq-resumo-alerta dd b,
+.v2-equipe .v2eq-resumo-alerta dd small { color: var(--danger); }
+.v2-equipe .v2eq-resumo-alerta dd b { font-weight: 600; }
+
+/* ── Cards de gráfico ─────────────────────────────────── */
+.v2-equipe .v2eq-painel { padding: 22px 24px 24px; margin: 0 0 20px; min-width: 0; }
+.v2-equipe .v2eq-painel h3 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+.v2-equipe .v2eq-legenda { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: var(--ink-faint); max-width: 60ch; }
+.v2-equipe .v2eq-duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin: 0 0 20px; }
+.v2-equipe .v2eq-duas > .v2eq-painel { margin: 0; }
+.v2-equipe .v2eq-painel-cabeca {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 24px;
+}
+
+/* ── Barras (ranking e critérios) ─────────────────────── */
+.v2-equipe .v2eq-trilho { display: block; height: 12px; background: var(--surface-2); border-radius: 0 4px 4px 0; }
+.v2-equipe .v2eq-barra { display: block; height: 100%; min-width: 2px; background: var(--brand); border-radius: 0 4px 4px 0; }
+.v2-equipe .v2eq-valor {
+  text-align: right; font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink);
+  white-space: nowrap;
+}
+
+.v2-equipe .v2eq-ranking { position: relative; display: grid; gap: 2px; padding-top: 22px; }
+.v2-equipe .v2eq-ranking-linha {
+  display: grid; grid-template-columns: var(--v2eq-nome) minmax(0, 1fr) var(--v2eq-valor); align-items: center;
+  min-height: 36px; padding: 0 4px; margin: 0 -4px; border-radius: var(--radius-sm);
+  color: var(--ink); text-decoration: none;
+}
+.v2-equipe .v2eq-ranking-linha:hover { background: var(--surface-2); text-decoration: none; }
+.v2-equipe .v2eq-ranking-linha:hover .v2eq-ranking-nome { text-decoration: underline; text-underline-offset: 3px; }
+.v2-equipe .v2eq-ranking-linha:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.v2-equipe .v2eq-ranking-nome {
+  font-size: 14.5px; font-weight: 700; padding-right: 12px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v2-equipe .v2eq-ranking-linha .v2eq-trilho { background: none; }
+.v2-equipe .v2eq-ranking-linha.abaixo .v2eq-barra { background: color-mix(in srgb, var(--brand) 38%, var(--surface)); }
+.v2-equipe .v2eq-ranking-linha.abaixo .v2eq-valor { color: var(--ink-soft); font-weight: 700; }
+/* Linha da média: a posição vem de --pos (0 a 1), dentro do trilho. */
+.v2-equipe .v2eq-ranking-ref {
+  position: absolute; top: 0; bottom: 0; z-index: 1; pointer-events: none;
+  left: calc(var(--v2eq-nome) + (100% - var(--v2eq-nome) - var(--v2eq-valor)) * var(--pos));
+  border-left: 1.5px dashed var(--ink-soft);
+}
+.v2-equipe .v2eq-ranking-ref span {
+  position: absolute; top: 0; left: 0; transform: translateX(-50%);
+  font-size: 12.5px; font-weight: 700; line-height: 18px; white-space: nowrap;
+  padding: 0 6px; background: var(--surface); color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+
+.v2-equipe .v2eq-barras { --v2eq-nome: 176px; display: grid; gap: 4px; }
+.v2-equipe .v2eq-barra-linha {
+  display: grid; grid-template-columns: var(--v2eq-nome) minmax(0, 1fr) 92px; align-items: center; min-height: 30px;
+}
+.v2-equipe .v2eq-barra-nome { font-size: 14px; font-weight: 600; color: var(--ink-soft); padding-right: 12px; line-height: 1.3; }
+.v2-equipe .v2eq-barra-linha .v2eq-valor { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.v2-equipe .v2eq-barra-linha .v2eq-valor small { font-size: 12px; font-weight: 600; color: var(--ink-faint); }
+.v2-equipe .v2eq-barras.compacto { --v2eq-nome: 150px; }
+.v2-equipe .v2eq-barras.compacto .v2eq-barra-linha { grid-template-columns: var(--v2eq-nome) minmax(0, 1fr) 80px; min-height: 26px; }
+.v2-equipe .v2eq-barras.compacto .v2eq-trilho { height: 8px; }
+.v2-equipe .v2eq-barras.compacto .v2eq-barra-nome { font-size: 13px; }
+.v2-equipe .v2eq-barras.compacto .v2eq-valor { font-size: 13.5px; }
+
+/* ── Mapa de critérios ────────────────────────────────── */
+.v2-equipe .v2eq-escala { display: flex; align-items: center; gap: 3px; padding-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--ink-faint); }
+.v2-equipe .v2eq-escala i { display: block; width: 22px; height: 12px; border-radius: 2px; }
+.v2-equipe .v2eq-escala span:first-child { margin-right: 4px; }
+.v2-equipe .v2eq-escala span:last-child { margin-left: 4px; }
+.v2-equipe .v2eq-mapa-rolagem { overflow-x: auto; margin: 0 -4px; padding: 0 4px 2px; }
+.v2-equipe .v2eq-mapa-rolagem:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.v2-equipe .v2eq-mapa { border-collapse: separate; border-spacing: 3px; width: 100%; font-variant-numeric: tabular-nums; }
+.v2-equipe .v2eq-mapa th {
+  font-size: 13px; font-weight: 700; color: var(--ink-soft); text-align: center; vertical-align: bottom;
+  padding: 4px 4px 8px; line-height: 1.25; min-width: 64px;
+}
+.v2-equipe .v2eq-mapa thead th:first-child, .v2-equipe .v2eq-mapa tbody th { text-align: left; }
+.v2-equipe .v2eq-mapa tbody th {
+  position: sticky; left: 0; z-index: 1; background: var(--surface);
+  font-size: 14.5px; font-weight: 700; color: var(--ink); padding: 0 14px 0 0; white-space: nowrap;
+}
+.v2-equipe .v2eq-mapa thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+.v2-equipe .v2eq-mapa tbody th a { color: inherit; display: inline-flex; align-items: center; min-height: 36px; }
+.v2-equipe .v2eq-mapa td { text-align: center; font-size: 14px; font-weight: 800; padding: 9px 6px; border-radius: 4px; }
+.v2-equipe .v2eq-mapa td.v2eq-mapa-vazio { color: var(--ink-faint); background: var(--surface-2); font-weight: 600; }
+/* Geral: a nota de 0 a 100, separada dos critérios por um fio. */
+.v2-equipe .v2eq-mapa .v2eq-mapa-geral { text-align: right; padding-left: 16px; padding-right: 2px; }
+.v2-equipe .v2eq-mapa td.v2eq-mapa-geral {
+  background: none; border-radius: 0; border-left: 1px solid var(--line-strong);
+  font-size: 16px; color: var(--ink);
+}
+
+/* ── Cada vendedor: um card por pessoa ────────────────── */
+.v2-equipe .v2eq-secao {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px;
+  margin: 36px 0 14px;
+}
+.v2-equipe .v2eq-secao h3 { margin: 0; font-size: 20px; font-weight: 800; }
+.v2-equipe .v2eq-secao span { font-size: 14px; color: var(--ink-faint); }
+
+.v2-equipe .v2eq-fichas {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 20px; margin-bottom: 40px;
+}
+.v2-equipe .v2eq-ficha {
+  display: flex; flex-direction: column; gap: 20px;
+  padding: 20px 24px 24px; border-top: 4px solid var(--brand); scroll-margin-top: 24px; min-width: 0;
+  container-type: inline-size;
+}
+.v2-equipe .v2eq-ficha:target { border-color: var(--aura); border-top-color: var(--aura); box-shadow: var(--ring), var(--v2eq-sombra); }
+.v2-equipe .v2eq-ficha h5 { margin: 0 0 10px; font-size: 13px; font-weight: 800; color: var(--ink); }
+.v2-equipe .v2eq-ficha h5 small { font-size: 12.5px; font-weight: 600; color: var(--ink-faint); margin-left: 6px; }
+
+.v2-equipe .v2eq-ficha-cabeca { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.v2-equipe .v2eq-ficha-quem { min-width: 0; }
+.v2-equipe .v2eq-ficha-quem h4 { margin: 0 0 2px; font-size: 20px; font-weight: 800; line-height: 1.2; }
+.v2-equipe .v2eq-ficha-quem span { font-size: 14px; color: var(--ink-faint); }
+.v2-equipe .v2eq-ficha-media { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.v2-equipe .v2eq-ficha-media b {
+  font-size: 38px; font-weight: 400; line-height: 1; color: var(--brand); font-variant-numeric: tabular-nums;
+}
+[data-theme="dark"] .v2-equipe .v2eq-ficha-media b { color: var(--aura-ink); }
+.v2-equipe .v2eq-ficha-media small { font-size: 13px; font-weight: 700; color: var(--ink-faint); margin-top: 2px; }
+
+/* Quatro números em caixas suaves, como na tela antiga. */
+.v2-equipe .v2eq-ficha-numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.v2-equipe .v2eq-ficha-numeros > div { background: var(--surface-2); border-radius: var(--radius); padding: 9px 12px 10px; min-width: 0; }
+.v2-equipe .v2eq-ficha-numeros dt { font-size: 12.5px; font-weight: 700; color: var(--ink-faint); margin: 0 0 2px; }
+.v2-equipe .v2eq-ficha-numeros dd {
+  margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.v2-equipe .v2eq-tend.sobe { color: var(--success); }
+.v2-equipe .v2eq-tend.cai { color: var(--danger); }
+
+.v2-equipe .v2eq-ficha-graficos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 24px; }
+
+/* Evolução */
+.v2-equipe .v2eq-evolucao { position: relative; max-width: 460px; }
+.v2-equipe .v2eq-evolucao svg { display: block; width: 100%; height: auto; overflow: visible; }
+.v2-equipe .v2eq-grade { stroke: var(--line); stroke-width: 1; }
+.v2-equipe .v2eq-ref { stroke: var(--ink-soft); stroke-width: 1.25; stroke-dasharray: 4 4; }
+.v2-equipe .v2eq-linha { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.v2-equipe .v2eq-ponto { fill: var(--brand); stroke: var(--surface); stroke-width: 2; pointer-events: none; }
+.v2-equipe .v2eq-alvo { fill: transparent; }
+.v2-equipe .v2eq-evolucao g:focus { outline: none; }
+.v2-equipe .v2eq-evolucao g:focus-visible .v2eq-ponto { stroke: var(--focus); stroke-width: 3; }
+.v2-equipe .v2eq-eixo { font-size: 10px; fill: var(--ink-faint); font-family: var(--font); font-variant-numeric: tabular-nums; }
+.v2-equipe .v2eq-dica {
+  position: absolute; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; z-index: 2;
+  background: var(--ink); color: var(--surface); border-radius: var(--radius-sm); padding: 6px 10px;
+  font-size: 13px; white-space: nowrap; box-shadow: var(--shadow-sm);
+}
+.v2-equipe .v2eq-dica small { display: block; opacity: 0.8; font-size: 12px; }
+
+/* Comentário (forma da v2): o resumo em texto corrido e três rótulos numa
+   coluna à esquerda. O próximo treino é a ação: fica com o fio da marca. */
+.v2-equipe .v2eq-comentario { padding-top: 18px; border-top: 1px solid var(--line); }
+.v2-equipe .v2eq-comentario-resumo { margin: 0 0 14px; font-size: 16px; line-height: 1.6; color: var(--ink); max-width: 62ch; }
+.v2-equipe .v2eq-comentario dl { margin: 0; border-top: 1px solid var(--line); }
+.v2-equipe .v2eq-comentario dl > div {
+  display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 4px 14px; align-items: baseline;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+}
+.v2-equipe .v2eq-comentario dt { font-size: 13px; font-weight: 800; }
+.v2-equipe .v2eq-comentario dd { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
+.v2-equipe .v2eq-comentario .forte dt { color: var(--success); }
+.v2-equipe .v2eq-comentario .desenvolver dt { color: var(--warn); }
+.v2-equipe .v2eq-comentario .proximo { border-bottom: none; padding-left: 12px; margin-top: 8px; border-left: 3px solid var(--brand); }
+.v2-equipe .v2eq-comentario .proximo dt { color: var(--brand); }
+[data-theme="dark"] .v2-equipe .v2eq-comentario .proximo dt { color: var(--aura-ink); }
+.v2-equipe .v2eq-comentario .proximo dd { color: var(--ink); font-weight: 600; }
+
+/* Últimas conversas: comprador, data e nota alinhada à direita. */
+.v2-equipe .v2eq-ultimas ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.v2-equipe .v2eq-ultimas li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 3rem; gap: 14px; align-items: center;
+  min-height: 40px; border-bottom: 1px solid var(--line); font-size: 15px;
+}
+.v2-equipe .v2eq-ultimas li:last-child { border-bottom: none; }
+.v2-equipe .v2eq-ultimas li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-equipe .v2eq-ultimas-data { font-size: 14px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.v2-equipe .v2eq-ultimas-nota { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ── Telas menores ────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .v2-equipe .v2eq-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2-equipe .v2eq-duas { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  .v2-equipe { --v2eq-nome: 104px; }
+  .v2-equipe .v2eq-barras, .v2-equipe .v2eq-barras.compacto { --v2eq-nome: 118px; }
+  .v2-equipe .v2eq-resumo { gap: 12px; }
+  .v2-equipe .v2eq-resumo > div { padding: 14px 14px 16px; }
+  .v2-equipe .v2eq-resumo dd b { font-size: 28px; }
+  .v2-equipe .v2eq-painel, .v2-equipe .v2eq-ficha { padding: 18px 16px 20px; }
+  .v2-equipe .v2eq-ficha { padding-top: 16px; }
+  .v2-equipe .v2eq-duas { gap: 16px; }
+  .v2-equipe .v2eq-ranking-linha { min-height: 44px; }
+  .v2-equipe .v2eq-barra-linha { grid-template-columns: var(--v2eq-nome) minmax(0, 1fr) 84px; }
+  .v2-equipe .v2eq-ficha-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2-equipe .v2eq-ficha-media b { font-size: 32px; }
+  .v2-equipe .v2eq-ficha-graficos { grid-template-columns: minmax(0, 1fr); }
+  .v2-equipe .v2eq-comentario dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .v2-equipe .v2eq-ultimas li { min-height: 44px; }
+  .v2-equipe .v2eq-mapa tbody th a { min-height: 44px; }
+}
+/* Card estreito (duas colunas de cards, ou tablet): os gráficos empilham. */
+@container (max-width: 680px) {
+  .v2-equipe .v2eq-ficha-graficos { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,253 @@
+/* Lote "navegação" (08/12/2026): menu com quatro destinos, barra de baixo no
+   celular, início como painel, "Simular" e login. Só tokens de index.css. */
+
+/* ── Pular para o conteúdo e foco do conteúdo ─────────── */
+.nav-pular {
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  padding: 10px 16px; border-radius: var(--radius); background: var(--brand); color: var(--on-brand);
+  font-weight: 700; text-decoration: none;
+}
+.nav-pular:focus { top: 12px; }
+.main-content:focus { outline: none; }
+
+/* ── Conta: "Sair" escrito ────────────────────────────── */
+.sidebar-user .btn-ghost.nav-sair {
+  width: auto; min-height: 44px; padding: 0 12px; border-radius: 999px; gap: 6px;
+  font-size: 13.5px; font-weight: 700;
+}
+
+/* ── Carregando com texto ─────────────────────────────── */
+.nav-carregando {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 40px 24px; color: var(--ink-soft); font-size: 15px;
+}
+
+/* ── Cabeçalho de uma linha ───────────────────────────── */
+.nav-cabeca { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 0 0 20px; }
+.nav-cabeca h2 { margin: 0; font-size: 28px; font-weight: 800; }
+.nav-cabeca p { margin: 0; color: var(--ink-soft); font-size: 16px; }
+.nav-cabeca-link { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+.nav-cabeca-link svg { width: 18px; height: 18px; }
+.nav-nota { color: var(--ink-soft); font-size: 14.5px; margin: 14px 0 0; }
+
+/* ── Início (08/12, acabamento) ───────────────────────────
+   Três pesos, em ordem: a abertura escura com o próximo passo (a única ação
+   de agora), o caminho numerado em cartões ligados por uma linha, e "o que vem aí"
+   como nota de rodapé discreta. Cor da marca só no que é ação ou progresso. */
+
+/* Abertura: o fundo de capítulo da marca, como a faixa do início antigo. */
+.nav-abertura {
+  --focus: var(--aura);
+  --ring: 0 0 0 2px var(--chapter), 0 0 0 4px var(--aura);
+  background: var(--chapter); color: var(--chapter-ink);
+  border-radius: var(--radius-lg); padding: 26px 36px 32px;
+}
+[data-theme="dark"] .nav-abertura { border: 1px solid var(--line); }
+.nav-abertura-cabeca {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px;
+  padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.nav-abertura-cabeca h2 { margin: 0; color: #fff; font-size: 26px; font-weight: 800; }
+.nav-abertura-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  font-size: 15px; color: var(--aura);
+}
+.nav-abertura-link svg { width: 18px; height: 18px; }
+.nav-abertura .nav-carregando { justify-content: flex-start; padding: 8px 0; color: var(--chapter-soft); }
+
+/* Próximo passo, dentro da abertura. */
+.nav-proximo-rotulo {
+  margin: 0 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--aura);
+}
+.nav-proximo-aviso .nav-proximo-rotulo { color: #e2a54e; }
+.nav-proximo-frase { margin: 0; max-width: 34em; font-size: 22px; line-height: 1.45; color: var(--chapter-ink); }
+.nav-proximo-frase b { color: #fff; font-weight: 800; }
+.nav-proximo-frase a { color: var(--aura); }
+.nav-proximo-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 22px; }
+.nav-proximo-acoes .btn { min-height: 44px; }
+.nav-proximo-acoes .btn-primary { background: var(--aura); color: var(--deep); padding: 10px 24px; }
+.nav-proximo-acoes .btn-primary:hover:not(:disabled) { background: #2fcbc6; color: var(--deep); }
+.nav-proximo-acoes .btn-link { color: var(--aura); }
+
+/* v3 (08/12, gosto do dono): cada parada é um cartão branco com sombra suave,
+   cantos arredondados e a faixa verde-escura da marca no alto, sobre o fundo
+   tingido. A linha do caminho corre por fora, acima dos cartões: um marco por
+   parada (anel vazio = por fazer; disco com o visto = feita), tracejada no
+   trecho por fazer e cheia na cor da marca entre duas paradas feitas. */
+.nav-inicio {
+  --nav-sombra: 0 1px 2px rgba(6, 47, 46, 0.05), 0 8px 24px rgba(6, 47, 46, 0.07);
+  --nav-vao: 20px;   /* entre um cartão e o seguinte */
+  --nav-recuo: 26px; /* recuo do conteúdo do cartão; o marco se alinha a ele */
+}
+[data-theme="dark"] .nav-inicio { --nav-sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.32); }
+.nav-abertura { box-shadow: var(--nav-sombra); }
+
+.nav-caminho .secao-titulo { margin-top: 40px; }
+.nav-caminho .secao-titulo a { font-size: 14.5px; }
+.nav-caminho-lista {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--nav-vao);
+}
+.nav-parada { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* Marco na linha, sobre o fundo da página, alinhado ao número do cartão. */
+.nav-parada-no {
+  position: relative; z-index: 1; flex: none; width: 20px; height: 20px; margin-left: var(--nav-recuo); border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 2px solid var(--line-strong);
+  font-size: 11px; font-weight: 800; line-height: 1; color: var(--on-brand);
+}
+.nav-parada.feita .nav-parada-no { background: var(--brand); border-color: var(--brand); }
+/* O trecho até o marco seguinte (6 px de folga de cada lado), atravessando o vão. */
+.nav-parada:not(:last-child)::after {
+  content: ""; position: absolute; top: 9px; height: 0;
+  left: calc(var(--nav-recuo) + 26px); right: calc(-1 * (var(--nav-vao) + var(--nav-recuo) - 6px));
+  border-top: 2px dashed var(--line-field);
+}
+.nav-parada.trecho-feito::after { border-top-style: solid; border-top-color: var(--brand); }
+
+.nav-parada-cartao {
+  flex: 1; display: flex; flex-direction: column; gap: 14px;
+  padding: 24px 24px 26px var(--nav-recuo);
+  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--brand);
+  border-radius: var(--radius-lg); box-shadow: var(--nav-sombra);
+}
+.nav-parada-marco {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 34px; font-weight: 300; line-height: 1; letter-spacing: 0.01em; color: var(--aura-ink);
+  font-variant-numeric: tabular-nums;
+}
+.nav-parada-corpo { flex: 1; display: flex; flex-direction: column; }
+.nav-parada-etapa {
+  margin: 0 0 10px; display: flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--aura-ink);
+}
+.nav-parada-icone { display: inline-flex; }
+.nav-parada-icone svg { width: 16px; height: 16px; }
+.nav-parada-nome { margin: 0; font-size: 21px; font-weight: 800; }
+.nav-parada-empresa { margin: 2px 0 0; font-size: 14.5px; font-weight: 600; color: var(--ink-soft); }
+.nav-parada-estado {
+  flex: 1; margin: 16px 0 18px; padding-top: 12px; border-top: 1px solid var(--line);
+  font-size: 14.5px; color: var(--ink-soft);
+}
+.nav-parada.feita .nav-parada-estado { color: var(--ink); font-weight: 700; }
+.nav-parada-botao { align-self: flex-start; min-height: 44px; }
+/* A nota do material respira depois dos cartões. */
+.nav-caminho + .nav-nota { margin-top: 22px; }
+
+/* O que vem aí: nota de rodapé, discreta. Uma moldura de fio só, sem fundo,
+   sem sombra e sem cor da marca, para os fios entre os itens ficarem dentro
+   de um bloco. Nome à esquerda, resumo à direita. */
+.nav-em-breve { margin-top: 56px; max-width: 920px; }
+.nav-em-breve .secao-titulo { margin: 0 0 8px; }
+.nav-em-breve .secao-titulo h3 { font-size: 15px; font-weight: 800; color: var(--ink-soft); }
+.nav-em-breve-lista {
+  list-style: none; margin: 0; padding: 2px 22px;
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+}
+.nav-em-breve-lista li {
+  display: grid; grid-template-columns: 240px 1fr; gap: 4px 28px;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
+}
+.nav-em-breve-lista li:last-child { border-bottom: none; }
+.nav-em-breve-lista h4 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--ink-soft); }
+.nav-em-breve-lista p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-faint); }
+
+/* Até 1100 px o caminho fica em pé: a linha desce pela esquerda, de um marco
+   ao seguinte, e os cartões ficam à direita dela. */
+@media (max-width: 1100px) {
+  .nav-caminho-lista { grid-auto-flow: row; grid-auto-columns: auto; row-gap: 16px; }
+  .nav-parada { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+  /* Marco na altura do número: 4 (faixa) + 22 (respiro) + 28 / 2 - 10 = 30 px. */
+  .nav-parada-no { margin: 30px 0 0; }
+  .nav-parada-cartao { gap: 10px; padding: 22px 22px 22px; }
+  .nav-parada-marco { font-size: 28px; }
+  /* A linha vai de 6 px abaixo do marco até 6 px antes do seguinte (vão de 16 px). */
+  .nav-parada:not(:last-child)::after {
+    top: 56px; bottom: -40px; left: 9px; right: auto; width: 0; height: auto;
+    border-top: none; border-left: 2px dashed var(--line-field);
+  }
+  .nav-parada.trecho-feito::after { border-left-style: solid; border-left-color: var(--brand); }
+  .nav-parada-estado { margin: 12px 0 14px; }
+}
+
+@media (max-width: 768px) {
+  .nav-abertura { padding: 20px 18px 24px; border-radius: var(--radius); }
+  .nav-abertura-cabeca { padding-bottom: 12px; margin-bottom: 18px; }
+  .nav-abertura-cabeca h2 { font-size: 23px; }
+  .nav-proximo-frase { font-size: 19px; }
+  .nav-proximo-acoes { gap: 10px 20px; }
+  .nav-caminho .secao-titulo { margin: 32px 0 8px; flex-wrap: wrap; row-gap: 0; }
+  .nav-caminho .secao-titulo a { display: inline-flex; align-items: center; min-height: 44px; }
+  .nav-caminho-lista { row-gap: 14px; }
+  .nav-parada { column-gap: 12px; }
+  /* 4 + 20 + 24 / 2 - 10 = 26 px. */
+  .nav-parada-no { margin-top: 26px; }
+  .nav-parada-cartao { padding: 20px 16px 20px; border-radius: var(--radius); }
+  .nav-parada-marco { font-size: 24px; }
+  .nav-parada:not(:last-child)::after { top: 52px; bottom: -34px; }
+  .nav-parada-nome { font-size: 19px; }
+  .nav-em-breve { margin-top: 44px; }
+  .nav-em-breve-lista { padding: 2px 16px; }
+  .nav-em-breve-lista li { grid-template-columns: 1fr; }
+}
+
+/* ── Simular: cartões com um botão só ─────────────────── */
+.nav-card-estado { margin: 0 0 12px; font-size: 14.5px; font-weight: 700; color: var(--ink-soft); }
+.funil-acoes.nav-acoes-um { flex-direction: column; align-items: stretch; gap: 6px; }
+.funil-acoes.nav-acoes-um .btn-primary { flex: none; min-height: 44px; }
+.funil-acoes.nav-acoes-um .btn-link { flex: none; align-self: center; min-height: 44px; font-size: 14.5px; }
+.nav-ajustes-gestor { margin-top: 24px; }
+.nav-ajustes-gestor summary { cursor: pointer; font-weight: 800; min-height: 32px; }
+.nav-ajustes-gestor[open] summary { margin-bottom: 14px; }
+
+/* ── Login ────────────────────────────────────────────── */
+.login-marca p.nav-login-desc { font-size: 18px; line-height: 1.55; color: var(--chapter-ink); margin: 0 0 14px; }
+.login-marca p.nav-login-slogan { font-size: 14.5px; color: var(--chapter-soft); margin: 0; }
+.nav-senha { position: relative; }
+.nav-senha input { padding-right: 96px; }
+.nav-senha-botao {
+  position: absolute; top: 50%; right: 4px; transform: translateY(-50%);
+  min-height: 40px; min-width: 80px; padding: 0 12px; border: none; border-radius: var(--radius-sm);
+  background: transparent; color: var(--aura-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.nav-senha-botao:hover { background: var(--mint); }
+.nav-login-ajuda { margin: 22px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
+
+/* ── Barra de baixo do celular ────────────────────────── */
+/* --ux-barra-inferior: altura ocupada pela barra (com a área segura), ou 0.
+   Outras telas usam para pôr barras fixas acima dela (ex.: "Começar" da preparação). */
+:root { --ux-barra-inferior: 0px; }
+.nav-inferior { display: none; }
+
+@media (max-width: 768px) {
+  /* Gaveta fechada sai da ordem do teclado (antes era alcançável escondida). */
+  .sidebar { visibility: hidden; transition: transform 0.22s ease, visibility 0s linear 0.22s; }
+  .sidebar.open { visibility: visible; transition: transform 0.22s ease; }
+
+  .nav-inferior {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--chapter); border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .nav-inferior a {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 58px; padding: 6px 4px; color: var(--chapter-soft); text-decoration: none;
+    font-size: 12px; font-weight: 700; text-align: center; line-height: 1.2;
+  }
+  .nav-inferior a svg { width: 22px; height: 22px; }
+  .nav-inferior a.active { color: #fff; box-shadow: inset 0 3px 0 var(--aura); }
+  .nav-inferior a.active svg { color: var(--aura); }
+  /* Pela classe do layout (e não por :has), para valer em todo navegador. A área
+     segura já fica com a barra de baixo; a barra "Começar" da preparação não a soma de novo. */
+  .app-layout.com-barra-inferior { --ux-barra-inferior: calc(59px + env(safe-area-inset-bottom)); }
+  .app-layout.com-barra-inferior .prep-barra { padding-bottom: 14px; }
+  .app-layout.com-barra-inferior .main-content { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+
+  .nav-cabeca h2 { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .sidebar.open { transition: none; }
+}

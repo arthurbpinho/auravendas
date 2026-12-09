@@ -1,0 +1,132 @@
+/* ============================================================
+   Tela de avaliação e retorno (Resultado.jsx) · melhorias de 08/12/2026
+   Só tokens de index.css; vale para tema claro e escuro.
+   ============================================================ */
+
+/* Botões onde mais se toca: alvo de 44 px. */
+.resultado .btn:not(.btn-link) { min-height: 44px; }
+
+/* "Refazer" no topo, junto do título. */
+.res-topo-acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+/* ── O retorno: primeiro bloco, com título de verdade e letra de leitura ── */
+.res-retorno > h2 {
+  font-size: 24px; font-weight: 800; letter-spacing: 0; text-transform: none;
+  color: var(--ink); margin: 0 0 12px;
+}
+.res-retorno .sintese { font-size: 18px; max-width: 72ch; }
+.res-retorno .sintese .md p, .res-retorno .sintese .md li { line-height: 1.7; }
+.res-retorno .relatorio-texto { font-size: 18px; max-width: 72ch; }
+
+/* O que o vendedor escreveu na espera, ao lado do retorno (E1). */
+.res-sua-resposta {
+  margin-top: 20px; padding: 16px 18px; max-width: 72ch;
+  background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--aura);
+  border-radius: var(--radius);
+}
+.res-sua-resposta h3 { margin: 0 0 6px; font-size: 16px; font-weight: 800; }
+.res-sua-resposta p { margin: 0 0 8px; font-size: 16px; line-height: 1.6; white-space: pre-wrap; }
+.res-sua-resposta small { font-size: 14px; color: var(--ink-soft); }
+
+/* ── Espera: só as etapas, sem notas parciais (R7) ── */
+.res-espera > h2 { font-size: 22px; font-weight: 800; margin: 0 0 6px; }
+.res-passos { list-style: none; padding: 0; margin: 16px 0 4px; display: grid; gap: 10px; font-size: 16px; }
+.res-passos li { display: flex; gap: 12px; align-items: baseline; color: var(--ink-soft); }
+.res-passos li.atual { color: var(--ink); font-weight: 700; }
+.res-passos li.feito { color: var(--ink); }
+.res-passo-st {
+  flex-shrink: 0; min-width: 76px; padding: 2px 8px; border-radius: 999px; text-align: center;
+  font-size: 12.5px; font-weight: 800; border: 1px solid var(--line-strong); color: var(--ink-soft);
+}
+.res-passos li.feito .res-passo-st { background: var(--mint); border-color: var(--aura); color: var(--brand); }
+[data-theme="dark"] .res-passos li.feito .res-passo-st { color: var(--aura-ink); }
+.res-passos li.atual .res-passo-st { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+
+/* Pergunta da espera (E1). */
+.res-reflexao { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.res-reflexao label { display: grid; gap: 4px; }
+.res-reflexao label b { font-size: 17px; }
+.res-reflexao label span { font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+.res-reflexao textarea {
+  width: 100%; font: inherit; font-size: 16px; line-height: 1.5; resize: vertical;
+  padding: 10px 12px; border-radius: var(--radius); background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.res-reflexao textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.res-gestor { margin-top: 18px; font-size: 14px; }
+.res-gestor > summary { cursor: pointer; font-weight: 700; color: var(--ink-soft); margin-bottom: 10px; }
+
+/* ── A nota vira linha de resumo, sem faixa escura (R1) ── */
+.res-resumo {
+  margin: 0 0 18px; padding: 14px 20px; border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.res-nota { margin: 0; font-size: 17px; }
+.res-nota b { font-weight: 800; }
+.res-nota-ant { color: var(--ink-soft); font-size: 15px; }
+.res-nota-como { margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+.res-nota-legado { margin: 16px 0 0; }
+
+/* Aviso de credibilidade falando com o vendedor (R8). */
+.aviso-grave .res-aviso-pe { margin: 10px 0 0; font-size: 14.5px; color: var(--ink-soft); }
+.aviso-grave .res-aviso-pe a { font-weight: 700; }
+
+/* ── Critérios e etapas ── */
+.resultado .linha-val.res-val { font-size: 16px; display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
+.res-val b { font-size: 24px; font-weight: 700; color: var(--brand); }
+[data-theme="dark"] .res-val b { color: var(--aura-ink); }
+.res-val small { font-size: 12.5px; color: var(--ink-soft); }
+.res-evol { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.res-evol.sobe { color: var(--success); }
+.res-evol.desce { color: var(--danger); }
+.resultado .linha-av { grid-template-columns: 210px 76px 1fr; }
+
+/* Cinco qualidades em cinco casas, com o nível escrito (E7). */
+.res-casas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.res-casas li {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; text-align: center;
+  border-radius: 6px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink-soft);
+  font-size: 12.5px; line-height: 1.25;
+}
+.res-casas li b { font-weight: 800; }
+.res-casas li.q-plena { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.res-casas li.q-parcial { background: var(--warn-tint); border-color: var(--warn); color: var(--ink); }
+.res-casas li.q-ausente { background: transparent; border-style: dashed; color: var(--ink-soft); }
+
+/* Régua: as casas apagadas com contraste legível (R11). */
+.resultado .regua > div { color: var(--ink-soft); }
+
+/* Marcadores das etapas com o significado escrito (R5). */
+.res-mk-txt { flex-shrink: 0; min-width: 58px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.res-mk-txt.sim { color: var(--brand); }
+[data-theme="dark"] .res-mk-txt.sim { color: var(--aura-ink); }
+.res-mk-txt.nao { color: var(--danger); }
+.res-pb-linha { margin: 0 0 6px; }
+
+/* ── Próximo passo: "Refazer" de novo no fim, com o foco (E4) e o exemplar (E3) ── */
+.res-proximo {
+  margin: 22px 0 0; padding: 20px 24px; border-radius: var(--radius-lg);
+  background: var(--mint); border: 1px solid var(--mint-2);
+}
+.res-proximo > h2 { font-size: 20px; font-weight: 800; margin: 0 0 8px; }
+.res-foco { margin: 0 0 14px; font-size: 17px; line-height: 1.5; }
+.res-foco small { display: block; font-size: 14.5px; color: var(--ink-soft); margin-top: 2px; }
+.res-proximo-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+.res-proximo-nota { margin: 10px 0 0; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+
+/* Rodapé: como foi avaliada e quem vê (R10). */
+.res-rodape { margin: -18px 0 40px; padding-top: 14px; border-top: 1px solid var(--line); }
+.res-rodape p { margin: 0 0 4px; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+
+/* Janela de exclusão própria, no lugar do aviso do navegador (R11). */
+.btn-perigo { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-perigo:hover:not(:disabled) { background: var(--danger); filter: brightness(0.92); }
+[data-theme="dark"] .btn-perigo { color: var(--bg); }
+
+@media (max-width: 768px) {
+  .resultado .linha-av { grid-template-columns: 1fr auto; }
+  .res-casas { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+  .res-proximo { padding: 18px 16px; }
+  .res-proximo-acoes .btn { flex: 1 1 100%; }
+  .res-retorno .sintese, .res-retorno .relatorio-texto { font-size: 17px; }
+}

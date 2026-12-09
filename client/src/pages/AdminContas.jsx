@@ -5,12 +5,16 @@ import { dataHora } from './Conversas';
 // Contas da demonstração. Sem cadastro público: o gestor cria cada acesso.
 export default function AdminContas({ user }) {
   const [lista, setLista] = useState([]);
+  const [carregou, setCarregou] = useState(false);
   const [form, setForm] = useState({ name: '', username: '', password: '', role: 'vendedor' });
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
   const [salvando, setSalvando] = useState(false);
 
-  const carregar = () => api.usuarios().then(setLista).catch((e) => setError(e.message));
+  const carregar = () => api.usuarios()
+    .then(setLista)
+    .catch((e) => setError(e.message))
+    .finally(() => setCarregou(true));
   useEffect(() => { carregar(); }, []);
 
   async function criar(e) {
@@ -63,8 +67,8 @@ export default function AdminContas({ user }) {
         <div className="ornament" />
       </div>
 
-      {error && <div className="alert error">{error}</div>}
-      {aviso && <div className="alert">{aviso}</div>}
+      {error && <div className="alert error" role="alert">{error}</div>}
+      {aviso && <div className="alert" role="status">{aviso}</div>}
 
       <div className="card">
         <h3 style={{ marginTop: 0 }}>Nova conta</h3>
@@ -97,9 +101,15 @@ export default function AdminContas({ user }) {
       <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
         <table className="admin-table">
           <thead>
-            <tr><th>Nome</th><th>Usuário</th><th>Papel</th><th>Criada em</th><th /></tr>
+            <tr><th scope="col">Nome</th><th scope="col">Usuário</th><th scope="col">Papel</th><th scope="col">Criada em</th><th scope="col" aria-label="Ações" /></tr>
           </thead>
           <tbody>
+            {!carregou && (
+              <tr><td colSpan={5} role="status" style={{ textAlign: 'center', padding: '24px' }}><span className="spinner" aria-hidden="true" /> Carregando…</td></tr>
+            )}
+            {carregou && !lista.length && !error && (
+              <tr><td colSpan={5} style={{ textAlign: 'center', padding: '24px', color: 'var(--ink-soft)' }}>Nenhuma conta ainda. Crie a primeira acima.</td></tr>
+            )}
             {lista.map((u) => (
               <tr key={u.id}>
                 <td>{u.name}</td>
@@ -109,7 +119,7 @@ export default function AdminContas({ user }) {
                 <td className="actions">
                   <button className="btn btn-outline btn-sm" onClick={() => trocarSenha(u)}>Trocar senha</button>
                   {u.id !== user.id && (
-                    <button className="btn btn-outline btn-sm" onClick={() => excluir(u)}>Excluir</button>
+                    <button className="btn btn-outline btn-sm" onClick={() => excluir(u)} aria-label={`Excluir a conta ${u.username}`}>Excluir</button>
                   )}
                 </td>
               </tr>

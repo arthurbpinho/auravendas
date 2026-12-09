@@ -1,19 +1,104 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
-import { lerCfg, gravarCfg, ICONE_CANAL } from '../treino';
+import { ICONE_CANAL } from '../treino';
+import { ICONS } from '../icons';
+import {
+  SIMULACOES, ATENDIMENTO_REAL, estadoPorComprador, frasePorComprador, proximoPasso,
+  retornoVisto, marcarRetornoVisto,
+} from '../simulacoes';
+import '../ux/navegacao.css';
 
-// Tela inicial: como avaliar, os casos (um por momento do cliente) e o vendedor-IA.
+function Carregando({ texto = 'Carregando…' }) {
+  return (
+    <div className="nav-carregando" role="status">
+      <span className="spinner" aria-hidden="true" /> <span>{texto}</span>
+    </div>
+  );
+}
+
+// O bloco "Próximo passo": a única ação que importa agora, pelo estado real.
+function ProximoPasso({ passo, primeiro, liberado, isAdmin }) {
+  if (!liberado) {
+    return (
+      <section className="nav-proximo nav-proximo-aviso" aria-labelledby="proximo-titulo">
+        <h3 id="proximo-titulo" className="nav-proximo-rotulo">Próximo passo</h3>
+        {isAdmin ? (
+          <p className="nav-proximo-frase">A simulação ainda não está liberada: suba os prompts em <Link to="/admin/prompts">Gestão → Prompts</Link>.</p>
+        ) : (
+          <p className="nav-proximo-frase">A simulação ainda não está liberada. Avise seu gestor.</p>
+        )}
+      </section>
+    );
+  }
+
+  const s = passo.sessao;
+  const nome = s?.compradorNome;
+  let frase; let acoes;
+  switch (passo.tipo) {
+    case 'continuar':
+      frase = <>Você parou no meio da simulação com <b>{nome}</b>.</>;
+      acoes = <Link className="btn btn-primary" to={`/conversa/${s.id}`}>Continuar a simulação</Link>;
+      break;
+    case 'avaliar':
+      frase = <>A simulação com <b>{nome}</b> terminou e ainda não foi avaliada.</>;
+      acoes = <Link className="btn btn-primary" to={`/conversa/${s.id}`}>Pedir a avaliação</Link>;
+      break;
+    case 'aguardar':
+      frase = <>O retorno da simulação com <b>{nome}</b> está sendo escrito. Leva alguns minutos.</>;
+      acoes = <Link className="btn btn-primary" to={`/conversas/${s.id}`}>Acompanhar o retorno</Link>;
+      break;
+    case 'falhou':
+      frase = <>A avaliação da simulação com <b>{nome}</b> não terminou. Dá para pedir de novo.</>;
+      acoes = <Link className="btn btn-primary" to={`/conversas/${s.id}`}>Ver e avaliar de novo</Link>;
+      break;
+    case 'retorno': {
+      const visto = retornoVisto(s.id);
+      const ler = (
+        <Link className={visto ? 'btn btn-link' : 'btn btn-primary'} to={`/conversas/${s.id}`} onClick={() => marcarRetornoVisto(s.id)}>
+          {visto ? 'Reler o retorno' : 'Ler o retorno'}
+        </Link>
+      );
+      const refazer = (
+        <Link className={visto ? 'btn btn-primary' : 'btn btn-link'} to={`/compradores/${s.compradorId}`}>
+          Refazer com {nome}
+        </Link>
+      );
+      frase = visto
+        ? <>Você já leu o retorno da simulação com <b>{nome}</b>. Refazer agora fixa o que ele apontou.</>
+        : <>O retorno da sua simulação com <b>{nome}</b> está pronto.</>;
+      acoes = visto ? <>{refazer}{ler}</> : <>{ler}{refazer}</>;
+      break;
+    }
+    default:
+      frase = primeiro
+        ? <>Comece pela primeira conversa do caminho do cliente: <b>{primeiro.nome}</b>, {primeiro.tipoRotulo?.toLowerCase()}.</>
+        : <>Comece pela sua primeira simulação.</>;
+      acoes = (
+        <>
+          <Link className="btn btn-primary" to={primeiro ? `/compradores/${primeiro.id}` : '/simulacoes'}>Fazer a primeira simulação</Link>
+          <Link className="btn btn-link" to="/como-funciona">Ver antes como funciona</Link>
+        </>
+      );
+  }
+
+  return (
+    <section className="nav-proximo" aria-labelledby="proximo-titulo">
+      <h3 id="proximo-titulo" className="nav-proximo-rotulo">Próximo passo</h3>
+      <p className="nav-proximo-frase">{frase}</p>
+      <div className="nav-proximo-acoes">{acoes}</div>
+    </section>
+  );
+}
+
+// Início do vendedor: o próximo passo, o caminho do cliente com o estado de
+// cada parada e, no fim, o que ainda está em produção.
 export default function Inicio({ user }) {
   const [compradores, setCompradores] = useState(null);
   const [mat, setMat] = useState(null);
-  const [cfg, setCfg] = useState(lerCfg);
-  const [emAndamento, setEmAndamento] = useState(null);
-  const [assistir, setAssistir] = useState(null); // comprador escolhido para o vendedor-IA
-  const [perfil, setPerfil] = useState('intuitivo');
-  const [abrindo, setAbrindo] = useState(false);
+  const [sessoes, setSessoes] = useState(null);
   const [error, setError] = useState('');
-  const navigate = useNavigate();
+  const [erroSessoes, setErroSessoes] = useState('');
   const isAdmin = user.role === 'admin';
 
   useEffect(() => {
@@ -21,155 +106,98 @@ export default function Inicio({ user }) {
       .then(([c, m]) => { setCompradores(c); setMat(m); })
       .catch((e) => setError(e.message));
     api.sessoes()
-      .then((l) => setEmAndamento(l.find((s) => s.userId === user.id && s.status === 'em_andamento' && !s.legado) || null))
-      .catch(() => {});
+      .then(setSessoes)
+      .catch((e) => { setSessoes([]); setErroSessoes(e.message); });
   }, [user.id]);
 
-  function mudar(parcial) { setCfg(gravarCfg(parcial)); }
-
-  async function comecarAvatar() {
-    setAbrindo(true);
-    setError('');
-    try {
-      const s = await api.iniciarSessao({
-        compradorId: assistir.id, modo: 'avatar', perfil, modoAval: cfg.modoAval, rapido: cfg.rapido,
-      });
-      navigate(`/conversa/${s.id}`);
-    } catch (e) {
-      setError(e.message);
-      setAbrindo(false);
-      setAssistir(null);
-    }
-  }
-
-  const prontos = mat?.prontos || {};
-  const playbookPronto = prontos.playbook !== false;
+  const primeiroNome = String(user.name || '').trim().split(/\s+/)[0];
+  const carregado = compradores && mat && sessoes;
+  const estados = sessoes ? estadoPorComprador(sessoes, user.id) : {};
+  const passo = sessoes ? proximoPasso(sessoes, user.id) : null;
+  const liberado = !!mat?.prontos?.conversa;
+  const emProducao = SIMULACOES.filter((s) => s.status === 'em_producao');
 
   return (
-    <div>
-      <section className="page-hero anel-aura">
-        <div className="page-hero-texto">
-          <div className="eyebrow">Aura Simulações · simulação de vendas</div>
-          <h2>Escolha a <span className="accent">conversa</span></h2>
-          <p>
-            Planos empresariais da Aura Saúde. Três conversas que o time comercial tem de verdade, em
-            três momentos da vida de um cliente: a ligação que ninguém pediu, a reunião de decisão e a
-            renovação com reajuste. Converse do seu jeito. No fim, você recebe uma avaliação da venda e
-            um retorno escrito.
-          </p>
-          <p className="hero-link">Primeira vez? <Link to="/como-jogar">Veja como jogar</Link>, com uma demonstração feita pela IA.</p>
-        </div>
-      </section>
+    <div className="nav-pagina nav-inicio">
+      <div className="nav-abertura">
+        <header className="nav-abertura-cabeca">
+          <h2>{primeiroNome ? `Olá, ${primeiroNome}` : 'Início'}</h2>
+          <Link to="/como-funciona" className="nav-abertura-link">{ICONS.comoJogar} Como funciona</Link>
+        </header>
+        {!carregado && !error && <Carregando />}
+        {carregado && (
+          <ProximoPasso passo={passo} primeiro={compradores[0]} liberado={liberado} isAdmin={isAdmin} />
+        )}
+      </div>
 
       {error && <div className="alert error">{error}</div>}
 
-      {emAndamento && (
-        <div className="alert faixa-retomar">
-          Você tem uma conversa em andamento com {emAndamento.compradorNome}.{' '}
-          <button className="btn btn-link" onClick={() => navigate(`/conversa/${emAndamento.id}`)}>Continuar</button>
-        </div>
-      )}
-
-      {mat && !prontos.conversa && (
-        <div className="alert error">O treino ainda não está configurado: o gestor precisa subir os prompts em Gestão → Prompts.</div>
-      )}
-
-      <div className="card inicio-ajustes">
-        <fieldset className="modo-aval">
-          <legend>Como avaliar</legend>
-          <label className={cfg.modoAval === 'geral' ? 'ativo' : ''}>
-            <input type="radio" name="modo-aval" value="geral" checked={cfg.modoAval === 'geral'} onChange={() => mudar({ modoAval: 'geral' })} />
-            <span><b>Avaliação geral</b><small>Para demonstração. Mede a venda feita do seu jeito. Não é preciso conhecer o playbook.</small></span>
-          </label>
-          <label className={`${cfg.modoAval === 'playbook' ? 'ativo' : ''}${playbookPronto ? '' : ' desativado'}`}>
-            <input type="radio" name="modo-aval" value="playbook" checked={cfg.modoAval === 'playbook'} disabled={!playbookPronto} onChange={() => mudar({ modoAval: 'playbook' })} />
-            <span><b>Pelo playbook</b><small>Versão final. A estrutura da conversa também é conferida contra o <Link to="/material/playbook">playbook de exemplo</Link>.</small></span>
-          </label>
-        </fieldset>
-        <div className="ajustes-linha">
-          <label className="toggle-estado">
-            <input type="checkbox" checked={cfg.rapido} onChange={(e) => mudar({ rapido: e.target.checked })} />
-            Respostas rápidas, para testar
-          </label>
-          {isAdmin && (
-            <label className="toggle-estado">
-              <input type="checkbox" checked={cfg.bastidores} onChange={(e) => mudar({ bastidores: e.target.checked })} />
-              Mostrar bastidores do comprador
-            </label>
-          )}
-        </div>
-        <p className="nota-ilustrativa">
-          Dados institucionais da apresentação da Aura Saúde (2026). Produtos, preços e regras comerciais
-          ilustrativos, para o treino. <Link to="/material/portfolio">Abrir o portfólio</Link>
-        </p>
-      </div>
-
-      {!compradores && !error ? (
-        <div className="card" style={{ textAlign: 'center', padding: '40px 24px' }}><span className="spinner" /></div>
-      ) : compradores && compradores.length === 0 ? (
-        <div className="card" style={{ textAlign: 'center', padding: '40px 24px', color: 'var(--ink-soft)' }}>
-          Nenhum comprador cadastrado ainda. O gestor sobe os compradores em Gestão → Prompts.
-        </div>
-      ) : (
+      {carregado && (
         <>
-          <div className="secao-titulo">
-            <h3>Os compradores</h3>
-            <span>um por momento do cliente</span>
-          </div>
-          <div className="funil">
-            {(compradores || []).map((c, i) => (
-              <article key={c.id} className="funil-etapa">
-                <header className="funil-cabeca">
-                  <span className="funil-icone" aria-hidden="true">{ICONE_CANAL[c.canal]}</span>
-                  <span className="funil-num">{String(i + 1).padStart(2, '0')}</span>
-                </header>
-                <div className="funil-corpo">
-                  <p className="funil-rotulo"><strong>{c.tipoRotulo}</strong> <span>· {c.situacao}</span></p>
-                  <h3 className="funil-nome">{c.nome}</h3>
-                  <p className="funil-empresa">{c.empresa}</p>
-                  <p className="funil-resumo">{c.resumo}</p>
-                  <dl className="funil-meta">
-                    <div><dt>Canal</dt><dd>{c.canalNome}, {c.duracao}</dd></div>
-                    <div><dt>Dificuldade</dt><dd>{c.dificuldade}</dd></div>
-                  </dl>
-                  <div className="funil-acoes">
-                    <button className="btn btn-primary" disabled={!prontos.conversa} onClick={() => navigate(`/compradores/${c.id}`)}>Conversar</button>
-                    <button className="btn btn-outline" disabled={!prontos.avatar} onClick={() => { setAssistir(c); setPerfil('intuitivo'); }}>
-                      Assistir vendedor-IA
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+          {erroSessoes && (
+            <p className="nav-nota">Não deu para carregar suas simulações anteriores ({erroSessoes}). O resto da página funciona.</p>
+          )}
+
+          {compradores.length > 0 && (
+            <section className="nav-caminho" aria-labelledby="caminho-titulo">
+              <div className="secao-titulo">
+                <h3 id="caminho-titulo">O caminho do cliente</h3>
+                <Link to="/simulacoes">Ver os compradores em detalhe</Link>
+              </div>
+              <ol className="nav-caminho-lista">
+                {compradores.map((c, i) => {
+                  const e = estados[c.id];
+                  const feita = !!(e && e.feitas > 0);
+                  // O trecho até a parada seguinte só se pinta se as duas já foram feitas.
+                  const prox = compradores[i + 1] && estados[compradores[i + 1].id];
+                  const trechoFeito = feita && !!(prox && prox.feitas > 0);
+                  return (
+                    <li key={c.id} className={`nav-parada${feita ? ' feita' : ''}${trechoFeito ? ' trecho-feito' : ''}`}>
+                      <span className="nav-parada-no" aria-hidden="true">{feita ? '✓' : ''}</span>
+                      <div className="nav-parada-cartao">
+                        <span className="nav-parada-marco" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                        <div className="nav-parada-corpo">
+                          <p className="nav-parada-etapa">
+                            <span className="nav-parada-icone" aria-hidden="true">{ICONE_CANAL[c.canal]}</span>
+                            {c.tipoRotulo}
+                          </p>
+                          <h4 className="nav-parada-nome">{c.nome}</h4>
+                          <p className="nav-parada-empresa">{c.empresa}</p>
+                          <p className="nav-parada-estado">{frasePorComprador(e)}</p>
+                          {liberado && (
+                            <Link className="btn btn-outline nav-parada-botao" to={`/compradores/${c.id}`} aria-label={`Simular com ${c.nome}`}>
+                              {feita ? 'Simular de novo' : 'Simular'}
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          )}
+
+          <p className="nav-nota">
+            Material de apoio: <Link to="/material/playbook">playbook</Link> e <Link to="/material/portfolio">portfólio da Aura</Link>.
+          </p>
         </>
       )}
 
-      {assistir && mat && (
-        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget && !abrindo) setAssistir(null); }}>
-          <div className="modal" style={{ maxWidth: 560 }}>
-            <h3>Assistir um vendedor-IA com {assistir.nome}</h3>
-            <p className="modal-sub">
-              Um vendedor simulado conversa no seu lugar, com o perfil que você escolher. Você assiste e,
-              no fim, vê a avaliação. O perfil Intuitivo é o mais parecido com quem testa.
-            </p>
-            <div className="perfis">
-              {mat.perfis.map((p) => (
-                <label key={p.id} className={perfil === p.id ? 'ativo' : ''}>
-                  <input type="radio" name="perfil" value={p.id} checked={perfil === p.id} onChange={() => setPerfil(p.id)} />
-                  <span><b>{p.nome}</b><small>{p.resumo}</small></span>
-                </label>
-              ))}
-            </div>
-            <div className="modal-actions">
-              <button type="button" className="btn btn-outline" onClick={() => setAssistir(null)} disabled={abrindo}>Cancelar</button>
-              <button type="button" className="btn btn-primary" onClick={comecarAvatar} disabled={abrindo}>
-                {abrindo ? 'Abrindo…' : 'Começar'}
-              </button>
-            </div>
-          </div>
+      <section className="nav-em-breve" aria-labelledby="em-breve-titulo">
+        <div className="secao-titulo">
+          <h3 id="em-breve-titulo">O que vem aí</h3>
+          <span>em produção, ainda sem data</span>
         </div>
-      )}
+        <ul className="nav-em-breve-lista">
+          {[ATENDIMENTO_REAL, ...emProducao].map((s) => (
+            <li key={s.nome}>
+              <h4>{s.nome}</h4>
+              <p>{s.resumo}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

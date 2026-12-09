@@ -1,0 +1,313 @@
+/* Conversa, rodadas visuais v2 e v3 (08/12/2026).
+   v2: a conversa é o elemento dominante; cabeçalho de uma linha, consulta como
+   abas de texto, ligação e videochamada dizendo que acontecem por escrito.
+   v3 (gosto do dono): os blocos voltam a ser cards, brancos (no escuro, a
+   superfície), com sombra suave e difusa e cantos arredondados, sobre o fundo
+   tingido; faixa grossa da marca no alto onde ajuda (ficha, material, foco).
+   Fios finos só dentro de um card. Tudo com o prefixo .conversa-pagina.v2-conversa,
+   para vencer vendas.css, simulacoes.css e ux/conversa.css pela especificidade. */
+
+.conversa-pagina.v2-conversa {
+  --v2-fio: var(--line);
+  --v2-ambar: #e2a54e;
+  --v3-sombra: 0 1px 2px rgba(6, 47, 46, 0.05), 0 6px 22px rgba(6, 47, 46, 0.08);
+  --v3-raio: 14px;
+  --v3-faixa: var(--brand);
+  --v3-faixa-guia: var(--aura);
+}
+[data-theme="dark"] .conversa-pagina.v2-conversa {
+  --v3-sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 26px rgba(0, 0, 0, 0.38);
+  --v3-faixa: #128a85;
+  --v3-faixa-guia: var(--aura);
+}
+
+/* O card comum desta tela. */
+.conversa-pagina.v2-conversa .v3-card,
+.conversa-pagina.v2-conversa .conversa-lado > .lado-bloco,
+.conversa-pagina.v2-conversa .conversa-lado > .guia-demo {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--v3-raio); box-shadow: var(--v3-sombra);
+}
+
+/* ── Cabeçalho: voltar · quem é · encerrar (compacto, da v2) ───────────── */
+.conversa-pagina.v2-conversa .v2-cabeca {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 24px;
+  margin: 0 0 16px; padding: 0;
+}
+.conversa-pagina.v2-conversa .v2-voltar {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px 0 4px; margin-left: -4px;
+  font: inherit; font-size: 14.5px; font-weight: 700; color: var(--ink-soft);
+  background: none; border: none; border-radius: var(--radius-sm); cursor: pointer;
+}
+.conversa-pagina.v2-conversa .v2-voltar:hover { color: var(--ink); }
+.conversa-pagina.v2-conversa .v2-titulo { min-width: 0; padding-left: 24px; border-left: 1px solid var(--line-strong); }
+.conversa-pagina.v2-conversa .v2-sobre {
+  display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0 0 2px;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint);
+}
+.conversa-pagina.v2-conversa .v2-sobre > span + span::before { content: "·"; margin-right: 10px; color: var(--line-strong); }
+.conversa-pagina.v2-conversa .v2-sobre-demo { color: var(--aura-ink); }
+.conversa-pagina.v2-conversa .v2-titulo h2 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.conversa-pagina.v2-conversa .v2-titulo .conversa-sub { margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--ink-soft); line-height: 1.4; }
+.conversa-pagina.v2-conversa .avaliar-grupo .btn { min-height: 44px; padding: 10px 22px; font-size: 15px; }
+.conversa-pagina.v2-conversa .motivo-botao { font-size: 13px; font-weight: 600; max-width: 22em; }
+
+/* ── Foco desta tentativa: card com a faixa ciano no alto ─────────────── */
+.conversa-pagina.v2-conversa .foco-tentativa {
+  margin: 0 0 16px; padding: 14px 20px 15px;
+  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--v3-faixa-guia);
+  border-radius: var(--v3-raio); box-shadow: var(--v3-sombra);
+  font-size: 15px; color: var(--ink);
+}
+.conversa-pagina.v2-conversa .foco-rotulo { color: var(--aura-ink); margin-bottom: 4px; }
+.conversa-pagina.v2-conversa .foco-tentativa strong { font-weight: 800; }
+
+/* ── Consultar: uma barra-card com as abas de texto separadas por fios ── */
+.conversa-pagina.v2-conversa .material-barra {
+  gap: 0; margin: 0 0 16px; padding: 0 6px 0 16px; width: max-content; max-width: 100%; align-self: flex-start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--v3-sombra);
+}
+.conversa-pagina.v2-conversa .material-rotulo {
+  margin-right: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint);
+}
+.conversa-pagina.v2-conversa .material-barra .btn {
+  min-height: 46px; padding: 0 14px; border: none; border-radius: 0; background: none;
+  font-size: 14.5px; font-weight: 700; color: var(--brand); box-shadow: inset 0 -3px 0 transparent;
+}
+[data-theme="dark"] .conversa-pagina.v2-conversa .material-barra .btn { color: var(--aura-ink); }
+.conversa-pagina.v2-conversa .material-barra .btn + .btn { border-left: 1px solid var(--v2-fio); }
+.conversa-pagina.v2-conversa .material-barra .btn:hover { color: var(--ink); background: var(--surface-2); }
+.conversa-pagina.v2-conversa .material-barra .btn.ativo,
+[data-theme="dark"] .conversa-pagina.v2-conversa .material-barra .btn.ativo {
+  background: none; color: var(--ink); box-shadow: inset 0 -3px 0 var(--aura);
+}
+
+/* ── Grade: a conversa ocupa a altura que sobra na janela ─────────────── */
+.conversa-pagina.v2-conversa .conversa-grade { gap: 24px; grid-template-columns: minmax(0, 1fr) 330px; }
+/* O palco é o card principal: sombra difusa, cantos de 16 px. */
+.conversa-pagina.v2-conversa .palco {
+  box-shadow: var(--v3-sombra); border-color: var(--line); border-radius: var(--radius-lg); max-height: none;
+}
+/* Computador: a página tem a altura da janela; cabeçalho, foco e consulta
+   ficam com o que precisam e o palco toma o resto (o campo nunca cai para fora). */
+@media (min-width: 1101px) {
+  .conversa-pagina.v2-conversa {
+    display: flex; flex-direction: column; height: calc(100vh - 64px); height: calc(100dvh - 64px); min-height: 620px;
+  }
+  .conversa-pagina.v2-conversa > .conversa-grade { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .conversa-pagina.v2-conversa .palco { align-self: stretch; min-height: 0; height: auto; }
+  /* A coluna rola por dentro; o respiro em volta deixa a sombra dos cards à vista. */
+  .conversa-pagina.v2-conversa .conversa-lado { max-height: 100%; position: static; margin: -2px -10px 0; padding: 2px 10px 18px; }
+  .conversa-pagina.v2-conversa .conversa-lado.com-painel { padding-bottom: 2px; }
+  .conversa-pagina.v2-conversa .conversa-lado.com-painel .painel-material { max-height: 100%; }
+}
+.conversa-pagina.v2-conversa .palco-msgs { min-height: 0; padding: 20px 24px; }
+
+/* Topo do palco (a faixa escura do card): o nome manda; o contador é informação. */
+.conversa-pagina.v2-conversa .palco-topo { padding: 12px 20px; }
+.conversa-pagina.v2-conversa .palco.video .palco-topo { padding: 16px 20px; }
+.conversa-pagina.v2-conversa .palco-t strong { font-size: 16px; }
+.conversa-pagina.v2-conversa .palco-contador {
+  font-size: 12px; letter-spacing: 0.08em; font-variant-numeric: tabular-nums;
+}
+.conversa-pagina.v2-conversa .palco-aviso-fim {
+  padding: 0; background: none; box-shadow: none; border-radius: 0; color: var(--v2-ambar); letter-spacing: 0.08em;
+}
+
+/* Ligação e videochamada: avisa que é por escrito. */
+.conversa-pagina.v2-conversa .v2-escrito {
+  display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 9px 20px;
+  font-size: 13.5px; line-height: 1.45; color: var(--ink-soft);
+  background: var(--surface-2); border-bottom: 1px solid var(--v2-fio);
+}
+.conversa-pagina.v2-conversa .v2-escrito svg { flex-shrink: 0; margin-top: 1px; color: var(--aura-ink); }
+.conversa-pagina.v2-conversa .v2-escrito b { color: var(--ink); font-weight: 700; }
+
+/* Transcrição (ligação e vídeo): quem fala à esquerda, num fio fino (dentro do card). */
+.conversa-pagina.v2-conversa .fala { grid-template-columns: 104px 1fr; gap: 16px; padding: 12px 0; }
+.conversa-pagina.v2-conversa .fala-texto { font-size: 16px; }
+.conversa-pagina.v2-conversa .fala.v .fala-texto { color: var(--ink); }
+
+/* WhatsApp: as bolhas são cartõezinhos sobre o fundo tingido; o dia como rótulo. */
+.conversa-pagina.v2-conversa .bolha { box-shadow: 0 1px 2px rgba(6, 47, 46, 0.1); border: none; }
+[data-theme="dark"] .conversa-pagina.v2-conversa .bolha { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+[data-theme="dark"] .conversa-pagina.v2-conversa .bolha.c { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--line); }
+.conversa-pagina.v2-conversa .zap-dia { background: none; border: none; padding: 0; margin: 12px 0 6px; color: var(--ink-faint); }
+
+/* Vazio: a frase de começo, perto de onde se escreve. */
+.conversa-pagina.v2-conversa .palco-vazio {
+  max-width: 30em; margin: 48px auto 12px; font-size: 16.5px; line-height: 1.55; color: var(--ink-soft);
+}
+
+/* Esperando e falha. */
+.conversa-pagina.v2-conversa .digitando { font-style: normal; font-size: 14px; padding: 12px 0 4px; }
+.conversa-pagina.v2-conversa .falha { border-radius: var(--radius); font-weight: 600; }
+
+/* Vendedor-IA e fim. */
+.conversa-pagina.v2-conversa .avatar-box { padding: 10px 20px; background: var(--surface-2); }
+.conversa-pagina.v2-conversa .conversa-fim-painel {
+  padding: 14px 20px; background: var(--mint); border-top: 1px solid var(--mint-2); font-size: 15.5px;
+}
+
+/* Compositor: campo de canto suave, um pouco menos "pílula". */
+.conversa-pagina.v2-conversa .compositor { padding: 12px 16px 10px; border-top-color: var(--line); }
+.conversa-pagina.v2-conversa .compositor textarea { border-radius: 12px; padding: 11px 14px; font-size: 16px; }
+.conversa-pagina.v2-conversa .compositor .icon-btn { width: 44px; height: 44px; flex-shrink: 0; }
+.conversa-pagina.v2-conversa .compositor-dica { padding: 0 18px 10px; font-size: 12.5px; }
+
+/* ── Coluna lateral: uma pilha de cards ──────────────────────────────── */
+.conversa-pagina.v2-conversa .conversa-lado { gap: 14px; align-content: start; top: 16px; }
+.conversa-pagina.v2-conversa .conversa-lado > .lado-bloco,
+.conversa-pagina.v2-conversa .conversa-lado > .guia-demo { padding: 14px 18px; }
+/* Ficha do caso: card com a faixa da marca no alto; a nota dos preços no pé, entre fios. */
+.conversa-pagina.v2-conversa .v3-ficha { border-top: 4px solid var(--v3-faixa); padding: 0; overflow: hidden; }
+.conversa-pagina.v2-conversa .v3-ficha > .lado-bloco { background: none; border: none; border-radius: 0; padding: 14px 18px 16px; }
+.conversa-pagina.v2-conversa .v3-ficha > .nota-ilustrativa {
+  margin: 0; padding: 12px 18px 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft);
+  background: var(--surface-2); border-top: 1px solid var(--v2-fio);
+}
+.conversa-pagina.v2-conversa .lado-bloco summary {
+  min-height: 32px; display: flex; align-items: center; gap: 8px; list-style: none;
+  font-size: 12px; letter-spacing: 0.12em; color: var(--brand);
+}
+[data-theme="dark"] .conversa-pagina.v2-conversa .lado-bloco summary { color: var(--aura-ink); }
+.conversa-pagina.v2-conversa .lado-bloco summary::-webkit-details-marker { display: none; }
+.conversa-pagina.v2-conversa .lado-bloco summary::after {
+  content: ""; margin-left: auto; width: 7px; height: 7px; flex-shrink: 0;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translate(-2px, -2px);
+}
+.conversa-pagina.v2-conversa .lado-bloco[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.conversa-pagina.v2-conversa .lado-bloco summary:hover { color: var(--ink); }
+.conversa-pagina.v2-conversa .lado-bloco[open] summary { margin-bottom: 10px; }
+.conversa-pagina.v2-conversa .lado-bloco .md { font-size: 14.5px; line-height: 1.6; }
+
+/* Recado de abertura: um bilhete menta, sem sombra (não compete com a ficha). */
+.conversa-pagina.v2-conversa .dica-geral,
+[data-theme="dark"] .conversa-pagina.v2-conversa .dica-geral {
+  margin: 0; padding: 13px 18px; background: var(--mint); border: 1px solid var(--mint-2); border-radius: var(--v3-raio);
+  font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--ink);
+}
+
+/* Guia da conversa de exemplo: card com a faixa ciano; fases numeradas, a atual em destaque. */
+.conversa-pagina.v2-conversa .conversa-lado > .guia-demo { border-top: 4px solid var(--v3-faixa-guia); }
+.conversa-pagina.v2-conversa .guia-demo summary { color: var(--aura-ink); }
+.conversa-pagina.v2-conversa .guia-fases { counter-reset: fase; gap: 0; }
+.conversa-pagina.v2-conversa .guia-fases li { counter-increment: fase; padding: 7px 0 7px 34px; }
+.conversa-pagina.v2-conversa .guia-fases li + li { border-top: 1px solid var(--v2-fio); }
+.conversa-pagina.v2-conversa .guia-fases li::before {
+  content: counter(fase, decimal-leading-zero); position: absolute; left: 0; top: 7px;
+  width: auto; height: auto; border: none; border-radius: 0; background: none; box-shadow: none;
+  font-size: 13px; font-weight: 300; font-variant-numeric: tabular-nums; color: var(--ink-faint);
+}
+.conversa-pagina.v2-conversa .guia-fases li.feita::before { background: none; color: var(--aura-ink); font-weight: 700; }
+.conversa-pagina.v2-conversa .guia-fases li.atual {
+  margin: 0 -18px; padding: 9px 18px 10px 52px; background: var(--mint); box-shadow: inset 3px 0 0 var(--aura);
+}
+.conversa-pagina.v2-conversa .guia-fases li.atual + li { border-top-color: transparent; }
+.conversa-pagina.v2-conversa .guia-fases li.atual::before { left: 18px; top: 9px; box-shadow: none; color: var(--ink); font-weight: 800; }
+.conversa-pagina.v2-conversa .guia-fases li.atual b { font-size: 15px; }
+.conversa-pagina.v2-conversa .guia-demo .lado-info { margin-bottom: 0; }
+
+/* Ajustes. */
+.conversa-pagina.v2-conversa .lado-bloco .toggle-estado { min-height: 44px; }
+.conversa-pagina.v2-conversa .lado-bloco .btn-outline { margin-top: 6px; }
+
+/* Material aberto no computador: card com a faixa da marca no alto. */
+.conversa-pagina.v2-conversa .painel-material {
+  border-color: var(--line); border-top: 4px solid var(--v3-faixa); border-radius: var(--v3-raio); box-shadow: var(--v3-sombra);
+}
+.conversa-pagina.v2-conversa .painel-material-topo { padding: 14px 18px 8px; }
+.conversa-pagina.v2-conversa .painel-material-abas { padding: 0 14px; }
+.conversa-pagina.v2-conversa .aba-material { min-height: 44px; }
+.conversa-pagina.v2-conversa .painel-material-corpo { padding: 14px 18px 18px; }
+
+/* ── Carregando e erro antes de a conversa existir ────────────────────── */
+/* Carregando: o esqueleto da tela (palco e cards da lateral), sem texto inventado. */
+.conversa-pagina.v2-conversa .v3-espera-cabeca { display: grid; gap: 10px; justify-items: start; padding: 14px 0 0; margin-bottom: 16px; }
+.conversa-pagina.v2-conversa .v3-espera-cabeca span,
+.conversa-pagina.v2-conversa .v3-espera-ficha span {
+  display: block; height: 10px; border-radius: 5px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line);
+}
+.conversa-pagina.v2-conversa .v3-espera-cabeca span:first-child { width: 180px; }
+.conversa-pagina.v2-conversa .v3-espera-cabeca span:nth-child(2) { width: min(300px, 70%); height: 20px; border-radius: 6px; margin-bottom: 28px; }
+.conversa-pagina.v2-conversa .v3-espera-cabeca .v3-card { width: min(416px, 100%); height: 48px; border-radius: 12px; }
+.conversa-pagina.v2-conversa .v2-palco-espera { height: min(560px, calc(100dvh - 200px)); min-height: 320px; }
+.conversa-pagina.v2-conversa .v2-palco-espera .palco-topo { min-height: 64px; }
+.conversa-pagina.v2-conversa .v3-espera-lado { display: grid; gap: 14px; align-content: start; }
+.conversa-pagina.v2-conversa .v3-espera-ficha { display: grid; gap: 12px; padding: 20px 18px 24px; border-top: 4px solid var(--v3-faixa); }
+.conversa-pagina.v2-conversa .v3-espera-ficha span:first-child { width: 40%; margin-bottom: 6px; }
+.conversa-pagina.v2-conversa .v3-espera-ficha span:last-child { width: 70%; }
+.conversa-pagina.v2-conversa .v3-espera-curto { height: 58px; }
+@media (min-width: 1101px) {
+  .conversa-pagina.v2-conversa > .v3-espera-grade { flex: 0 0 auto; }
+}
+@media (max-width: 1100px) {
+  .conversa-pagina.v2-conversa .v3-espera-lado { display: none; }
+  .conversa-pagina.v2-conversa .v3-espera-cabeca span:nth-child(2) { margin-bottom: 12px; }
+}
+.conversa-pagina.v2-conversa .v2-espera-corpo {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink-soft); font-size: 15px;
+}
+.conversa-pagina.v2-conversa .v2-erro-inicial {
+  display: grid; gap: 18px; justify-items: start; max-width: 560px; margin-top: 8px;
+  padding: 24px 28px 26px; border-top: 4px solid var(--danger);
+}
+.conversa-pagina.v2-conversa .v3-erro-msg { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.45; color: var(--ink); }
+
+/* ── Tela média: a lateral desce para baixo da conversa ───────────────── */
+@media (max-width: 1100px) {
+  .conversa-pagina.v2-conversa .conversa-grade { grid-template-columns: 1fr; gap: 16px; }
+  .conversa-pagina.v2-conversa .palco { height: calc(100dvh - 120px); min-height: 420px; }
+  .conversa-pagina.v2-conversa .palco-msgs { max-height: none; }
+  .conversa-pagina.v2-conversa .conversa-lado { overflow: visible; }
+  /* A folha do material no celular: sombra forte, faixa ciano, cantos de cima. */
+  .conversa-pagina.v2-conversa .painel-material {
+    border: none; border-top: 4px solid var(--aura); border-radius: 18px 18px 0 0; box-shadow: var(--shadow-lg);
+  }
+}
+
+/* ── Celular ──────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .conversa-pagina.v2-conversa .v2-cabeca {
+    grid-template-columns: auto 1fr; grid-template-areas: "voltar avaliar" "titulo titulo";
+    gap: 8px 12px; margin-bottom: 12px;
+  }
+  .conversa-pagina.v2-conversa .v2-voltar { grid-area: voltar; align-self: center; }
+  .conversa-pagina.v2-conversa .avaliar-grupo { grid-area: avaliar; width: auto; align-items: flex-end; justify-self: end; }
+  .conversa-pagina.v2-conversa .motivo-botao { text-align: right; font-size: 12.5px; }
+  .conversa-pagina.v2-conversa .avaliar-grupo .btn { padding: 10px 18px; font-size: 14.5px; }
+  .conversa-pagina.v2-conversa .v2-titulo { grid-area: titulo; padding-left: 0; border-left: none; }
+  .conversa-pagina.v2-conversa .v2-titulo h2 { font-size: 22px; }
+  .conversa-pagina.v2-conversa .v2-titulo .conversa-sub { font-size: 13.5px; }
+  .conversa-pagina.v2-conversa .v2-sobre { font-size: 11.5px; gap: 0 8px; }
+  .conversa-pagina.v2-conversa .v2-sobre > span + span::before { margin-right: 8px; }
+
+  .conversa-pagina.v2-conversa .foco-tentativa { padding: 12px 16px 13px; }
+
+  /* Consultar no celular: o rótulo numa linha, as três abas em partes iguais embaixo. */
+  .conversa-pagina.v2-conversa .material-barra {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: auto; margin: 0 0 12px; padding: 0;
+  }
+  .conversa-pagina.v2-conversa .material-rotulo { grid-column: 1 / -1; margin: 0; padding: 9px 14px 0; font-size: 11.5px; }
+  .conversa-pagina.v2-conversa .material-barra .btn { min-height: 44px; padding: 0 6px; font-size: 14px; justify-content: center; }
+
+  /* A conversa enche a tela abaixo da barra do topo, ainda como card. */
+  .conversa-pagina.v2-conversa .palco {
+    height: calc(100vh - 80px); height: calc(100dvh - 80px); min-height: 380px; border-radius: var(--v3-raio);
+  }
+  .conversa-pagina.v2-conversa .palco-topo { padding: 10px 16px; }
+  .conversa-pagina.v2-conversa .v2-escrito { padding: 8px 16px; font-size: 13px; }
+  .conversa-pagina.v2-conversa .palco-msgs { padding: 14px 16px; }
+  .conversa-pagina.v2-conversa .fala { grid-template-columns: 1fr; gap: 2px; padding: 10px 0; }
+  .conversa-pagina.v2-conversa .compositor { padding: 10px 12px 8px; }
+  .conversa-pagina.v2-conversa .compositor-dica { padding: 0 14px 8px; }
+  .conversa-pagina.v2-conversa .avatar-box,
+  .conversa-pagina.v2-conversa .conversa-fim-painel { padding-left: 16px; padding-right: 16px; }
+
+  .conversa-pagina.v2-conversa .v2-erro-inicial { padding: 20px 18px 22px; }
+  .conversa-pagina.v2-conversa .v2-erro-inicial .btn { width: 100%; justify-content: center; }
+}
+
+/* Dedo: os resumos da lateral e as abas com 44 px. */
+@media (pointer: coarse) {
+  .conversa-pagina.v2-conversa .lado-bloco summary { min-height: 44px; padding-top: 0; padding-bottom: 0; }
+}

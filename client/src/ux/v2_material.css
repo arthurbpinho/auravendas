@@ -1,0 +1,252 @@
+/* Material (/material/playbook e /material/portfolio).
+   v3 (08/12/2026), mistura pelo gosto do dono: volta a sensação da tela antiga
+   (o texto num card branco com sombra suave, cantos arredondados e a faixa
+   verde-escura no alto, sobre o fundo tingido) e fica com o que a v2 tinha de
+   bom: seções separadas por fio, índice "Nesta página" que acompanha a leitura,
+   busca com o termo realçado e a medida de leitura de cerca de 70 caracteres.
+   Fios finos só dentro de um card. Tudo no escopo .v2-material; só tokens de index.css. */
+
+.v2-material {
+  --mat-lado: 260px;      /* coluna da busca e do índice, no computador */
+  --mat-medida: 38em;     /* medida da linha do texto (em da própria letra) */
+  --mat-topo: 24px;       /* folga do título ao pular para uma seção */
+  --mat-sombra: 0 1px 2px rgba(6, 47, 46, 0.04), 0 8px 24px rgba(6, 47, 46, 0.07);
+}
+[data-theme="dark"] .v2-material { --mat-sombra: var(--shadow); }
+
+/* Card da tela: branco (no escuro, a superfície), sombra suave e difusa. */
+.v2-material .v2-mat-folha,
+.v2-material .v2-mat-lado,
+.v2-material .v2-mat-estado,
+.v2-material .v2-praticar-fim {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); box-shadow: var(--mat-sombra);
+}
+
+/* ── Cabeçalho e troca de material ───────────────────── */
+.v2-material .v2-mat-cabeca { margin-bottom: 22px; }
+.v2-material .v2-mat-cabeca p { max-width: 62ch; }
+
+.v2-material .v2-mat-abas {
+  display: flex; gap: 32px; margin: 0 0 28px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.v2-material .v2-mat-aba {
+  display: inline-flex; align-items: center; min-height: var(--tap);
+  margin-bottom: -1px; border-bottom: 3px solid transparent;
+  font-size: 15px; font-weight: 700; color: var(--ink-soft); text-decoration: none;
+}
+.v2-material .v2-mat-aba:hover { color: var(--ink); text-decoration: none; }
+.v2-material .v2-mat-aba.ativa { color: var(--ink); font-weight: 800; border-bottom-color: var(--brand); }
+[data-theme="dark"] .v2-material .v2-mat-aba.ativa { border-bottom-color: var(--aura); }
+
+/* ── Estados ─────────────────────────────────────────── */
+.v2-material .v2-mat-estado {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  max-width: 860px; margin: 0; padding: 36px 24px;
+  font-size: 16px; color: var(--ink-soft);
+}
+
+/* ── Grade: busca e índice à esquerda, texto à direita ── */
+.v2-material .v2-mat-grade {
+  display: grid; grid-template-columns: var(--mat-lado) minmax(0, 1fr);
+  gap: 28px; align-items: start;
+}
+.v2-material .v2-mat-lado {
+  position: sticky; top: 24px; display: grid; gap: 0;
+  max-height: calc(100vh - 48px); overflow-y: auto;
+  padding: 18px 18px 14px;
+}
+
+/* Busca */
+.v2-material .v2-mat-busca { display: grid; gap: 8px; }
+.v2-material .v2-mat-busca label { margin: 0; font-size: 14px; font-weight: 800; color: var(--ink); }
+.v2-material .v2-mat-busca input { min-height: var(--tap); background: var(--surface); }
+
+.v2-material .v2-mat-achados { margin-top: 4px; }
+.v2-material .v2-mat-achados-total { margin: 0 0 4px; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); }
+.v2-material .v2-mat-achados ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.v2-material .v2-mat-achados li { border-bottom: 1px solid var(--line); }
+.v2-material .v2-mat-achados a {
+  display: grid; gap: 3px; margin: 0 -8px; padding: 10px 8px; border-radius: var(--radius-sm);
+  text-decoration: none; font-size: 13.5px; line-height: 1.45; color: var(--ink-soft);
+}
+.v2-material .v2-mat-achados a strong { font-size: 14.5px; font-weight: 800; color: var(--brand); }
+.v2-material .v2-mat-achados a:hover { background: var(--surface-2); text-decoration: none; }
+.v2-material .v2-mat-achados a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.v2-material .v2-mat-achados mark { background: var(--aura-soft); color: var(--ink); padding: 0 1px; border-radius: 2px; }
+[data-theme="dark"] .v2-material .v2-mat-achados a strong { color: var(--aura-ink); }
+[data-theme="dark"] .v2-material .v2-mat-achados mark { background: var(--mint-2); color: var(--ink); }
+
+/* Índice "Nesta página": dentro do mesmo card, abaixo da busca e separado por um fio;
+   a seção lida fica marcada na régua. */
+.v2-material .v2-mat-indice {
+  scroll-margin-top: var(--mat-topo);
+  margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line);
+}
+.v2-material .v2-mat-indice summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 32px; cursor: pointer; list-style: none;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--aura-ink);
+}
+.v2-material .v2-mat-indice summary::-webkit-details-marker { display: none; }
+.v2-material .v2-mat-indice summary::after {
+  content: ""; width: 7px; height: 7px; margin-right: 4px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px); transition: transform 0.15s;
+}
+.v2-material .v2-mat-indice[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+.v2-material .v2-mat-indice ol {
+  margin: 8px 0 0; padding: 0; list-style: none; border-left: 1px solid var(--line);
+}
+.v2-material .v2-mat-indice li a {
+  display: block; margin-left: -1px; padding: 6px 8px 6px 14px;
+  border-left: 2px solid transparent; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 14.5px; line-height: 1.4; color: var(--ink-soft); text-decoration: none;
+}
+.v2-material .v2-mat-indice li.nivel-3 a { padding-left: 28px; font-size: 13.5px; }
+.v2-material .v2-mat-indice li a:hover { color: var(--ink); background: var(--surface-2); text-decoration: none; }
+.v2-material .v2-mat-indice li a[aria-current] {
+  color: var(--ink); font-weight: 800; border-left-color: var(--brand); background: var(--mint);
+}
+[data-theme="dark"] .v2-material .v2-mat-indice li a[aria-current] { border-left-color: var(--aura); }
+
+/* ── O texto: a folha do material ────────────────────── */
+.v2-material .v2-mat-doc { min-width: 0; max-width: 860px; display: grid; gap: 24px; }
+.v2-material .v2-mat-folha {
+  border-top: 5px solid var(--brand);
+  padding: 36px 48px 40px;
+}
+.v2-material .v2-mat-doc .md {
+  max-width: var(--mat-medida);
+  font-size: 17px; line-height: 1.7; color: var(--ink);
+  font-feature-settings: "kern"; text-rendering: optimizeLegibility;
+  overflow-wrap: break-word;
+}
+.v2-material .v2-mat-doc .md [id] { scroll-margin-top: var(--mat-topo); }
+.v2-material .v2-mat-doc .md p { margin: 0 0 1em; }
+.v2-material .v2-mat-doc .md strong { font-weight: 800; }
+.v2-material .v2-mat-doc .md a { color: var(--brand); text-underline-offset: 3px; }
+[data-theme="dark"] .v2-material .v2-mat-doc .md a { color: var(--aura-ink); }
+
+/* Seção (## do material): fio fino em cima, dentro do card, e título em 24 px. */
+.v2-material .v2-mat-doc .md h4 {
+  margin: 40px 0 12px; padding: 26px 0 0; border-top: 1px solid var(--line);
+  font-size: 24px; font-weight: 800; line-height: 1.3; letter-spacing: -0.015em; color: var(--ink);
+}
+.v2-material .v2-mat-doc .md > h4:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+/* Subseção (###): o verde da marca, como na tela antiga. */
+.v2-material .v2-mat-doc .md h5 {
+  margin: 32px 0 8px; font-size: 19px; font-weight: 800; line-height: 1.35; color: var(--brand);
+}
+[data-theme="dark"] .v2-material .v2-mat-doc .md h5 { color: var(--aura-ink); }
+/* ####: rótulo em ciano, como o eyebrow. */
+.v2-material .v2-mat-doc .md h6 {
+  margin: 28px 0 6px; font-size: 12.5px; font-weight: 800; line-height: 1.4;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--aura-ink);
+}
+.v2-material .v2-mat-doc .md h4 + h5 { margin-top: 18px; }
+
+/* Endereço da seção (#): discreto; aparece por inteiro ao passar ou focar. */
+.v2-material .v2-mat-doc .md-ancora { margin-left: 10px; font-weight: 600; color: var(--ink-faint); }
+.v2-material .v2-mat-doc .md-ancora:hover { color: var(--aura-ink); }
+
+/* Listas */
+.v2-material .v2-mat-doc .md ul,
+.v2-material .v2-mat-doc .md ol { margin: 0 0 1.1em; padding-left: 1.3em; }
+.v2-material .v2-mat-doc .md li { margin: 0 0 0.45em; padding-left: 0.2em; }
+.v2-material .v2-mat-doc .md li.md-recuo { margin-left: 1.2em; }
+.v2-material .v2-mat-doc .md ul > li::marker { color: var(--aura-ink); }
+.v2-material .v2-mat-doc .md ol > li::marker { font-weight: 800; color: var(--brand); font-variant-numeric: tabular-nums; }
+[data-theme="dark"] .v2-material .v2-mat-doc .md ol > li::marker { color: var(--aura-ink); }
+
+/* Tabelas: uma caixa de cantos arredondados, cabeçalho tingido com os nomes legíveis. */
+.v2-material .v2-mat-doc .md-tabela {
+  margin: 14px 0 28px; border: 1px solid var(--line); border-radius: var(--radius);
+}
+.v2-material .v2-mat-doc .md-tabela table { font-size: 15.5px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.v2-material .v2-mat-doc .md-tabela th,
+.v2-material .v2-mat-doc .md-tabela td { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.v2-material .v2-mat-doc .md-tabela tr:last-child td { border-bottom: none; }
+.v2-material .v2-mat-doc .md-tabela th {
+  background: var(--surface-2); border-bottom: 1px solid var(--line-strong);
+  font-size: 13.5px; font-weight: 800; letter-spacing: 0; text-transform: none; color: var(--ink);
+}
+
+.v2-material .v2-mat-doc .md-code { font-size: 13.5px; }
+
+/* ── Praticar ────────────────────────────────────────── */
+.v2-material .v2-mat-doc .md-fim-secao { margin: 0; max-width: var(--mat-medida); }
+/* No fim da seção, um bloco tingido dentro do card: é a saída para o treino. */
+.v2-material .v2-mat-folha .v2-praticar {
+  margin: 22px 0 4px; padding: 12px 18px 8px;
+  border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line);
+}
+.v2-material .v2-praticar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px;
+  font-size: 15px;
+}
+.v2-material .v2-praticar-rotulo {
+  flex-basis: 100%;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--aura-ink);
+}
+.v2-material .v2-praticar-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.v2-material .v2-praticar-link {
+  display: inline-flex; align-items: center; min-height: 36px;
+  font-size: 15px; font-weight: 700; color: var(--brand);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  text-decoration-color: var(--line-strong);
+}
+.v2-material .v2-praticar-link:hover { text-decoration-color: currentColor; }
+.v2-material .v2-praticar-seta { margin-left: 6px; text-decoration: none; display: inline-block; }
+[data-theme="dark"] .v2-material .v2-praticar-link { color: var(--aura-ink); }
+
+/* Etapas sem seção própria: um card à parte, depois do texto. */
+.v2-material .v2-praticar-fim { padding: 24px 32px 18px; }
+.v2-material .v2-praticar-fim h4 { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+.v2-material .v2-praticar-etapa {
+  display: grid; grid-template-columns: 11rem minmax(0, 1fr); align-items: center; gap: 0 16px;
+  padding: 6px 0; border-top: 1px solid var(--line);
+}
+.v2-material .v2-praticar-etapa > strong { font-size: 16px; font-weight: 800; }
+.v2-material .v2-praticar-etapa .v2-praticar { margin: 0; padding: 0; border: none; background: none; }
+
+/* Volta ao índice: só no celular, onde o índice fica lá em cima. */
+.v2-material .v2-mat-volta { display: none; }
+
+/* ── Telas estreitas ─────────────────────────────────── */
+@media (max-width: 1100px) {
+  .v2-material .v2-mat-grade { gap: 22px; --mat-lado: 230px; }
+  .v2-material .v2-mat-folha { padding: 30px 34px 34px; }
+}
+@media (max-width: 900px) {
+  .v2-material .v2-mat-grade { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .v2-material .v2-mat-lado { position: static; max-height: none; overflow: visible; padding: 16px 16px 6px; }
+  .v2-material .v2-mat-indice summary { min-height: var(--tap); }
+  .v2-material .v2-mat-indice ol { margin: 0 0 10px; }
+  .v2-material .v2-mat-indice li a { display: flex; align-items: center; min-height: var(--tap); padding-top: 4px; padding-bottom: 4px; }
+  .v2-material .v2-mat-volta {
+    display: inline-flex; align-items: center; min-height: var(--tap); margin: 10px 0 0;
+    font-size: 14.5px; font-weight: 700; color: var(--brand);
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+    text-decoration-color: var(--line-strong);
+  }
+  [data-theme="dark"] .v2-material .v2-mat-volta { color: var(--aura-ink); }
+}
+@media (max-width: 768px) {
+  .v2-material { --mat-topo: 72px; }
+  .v2-material .v2-mat-abas { gap: 28px; margin-bottom: 20px; }
+  .v2-material .v2-mat-folha { padding: 24px 20px 26px; border-top-width: 4px; }
+  .v2-material .v2-mat-doc .md { font-size: 16.5px; }
+  .v2-material .v2-mat-doc .md h4 { margin-top: 40px; padding-top: 22px; font-size: 22px; }
+  .v2-material .v2-mat-doc .md h5 { font-size: 18.5px; }
+  .v2-material .v2-mat-folha .v2-praticar { padding: 10px 14px 4px; }
+  .v2-material .v2-praticar-link { min-height: var(--tap); }
+  .v2-material .v2-praticar-fim { padding: 20px 20px 14px; }
+  /* O # do endereço ganha área de toque sem mexer na linha do título. */
+  .v2-material .v2-mat-doc .md-ancora { display: inline-block; padding: 11px 12px; margin: -11px -12px -11px -2px; }
+  .v2-material .v2-praticar-etapa { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v2-material .v2-mat-indice summary::after { transition: none; }
+}

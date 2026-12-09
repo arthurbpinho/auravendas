@@ -1,20 +1,15 @@
+// Nota (0 a 100) numa pílula de cor única, como no histórico: o número basta,
+// sem a escala de cinco cores nem o vermelho (achado H4).
 export default function ScoreBadge({ score, size = 'md', className = '' }) {
-  if (score === null || score === undefined) return null;
+  if (score === null || score === undefined || score === '') return null;
   const raw = Number(score);
   if (Number.isNaN(raw)) return null;
 
-  const clamped = Math.max(0, Math.min(100, Math.round(raw)));
-
-  let variant;
-  if (clamped <= 22) variant = 'f1';
-  else if (clamped <= 37) variant = 'f2';
-  else if (clamped <= 57) variant = 'f3';
-  else if (clamped <= 80) variant = 'f4';
-  else variant = 'f5';
+  const nota = Math.max(0, Math.min(100, Math.round(raw)));
 
   return (
-    <span className={`score-pill score-${variant} score-${size} ${className}`}>
-      {clamped}
+    <span className={`score-pill score-${size} ${className}`.trim()} title={`Nota ${nota} de 100`}>
+      {nota}
     </span>
   );
 }

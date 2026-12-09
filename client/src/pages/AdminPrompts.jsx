@@ -136,11 +136,11 @@ export default function AdminPrompts() {
         <div className="ornament" />
       </div>
 
-      {error && <div className="alert error">{error}</div>}
-      {aviso && <div className="alert">{aviso}</div>}
+      {error && <div className="alert error" role="alert">{error}</div>}
+      {aviso && <div className="alert" role="status">{aviso}</div>}
 
       {!st ? (
-        <div className="card" style={{ textAlign: 'center', padding: '40px 24px' }}><span className="spinner" /></div>
+        !error && <div className="card nav-carregando" role="status"><span className="spinner" aria-hidden="true" /> <span>Carregando…</span></div>
       ) : (
         <>
           <div className="card">
@@ -199,7 +199,7 @@ export default function AdminPrompts() {
               <div style={{ overflowX: 'auto' }}>
                 <table className="admin-table">
                   <thead>
-                    <tr><th>Comprador</th><th>Situação</th><th>Canal</th><th>Limite</th><th>Arquivo</th><th /></tr>
+                    <tr><th scope="col">Comprador</th><th scope="col">Situação</th><th scope="col">Canal</th><th scope="col">Limite</th><th scope="col">Arquivo</th><th scope="col" aria-label="Ações" /></tr>
                   </thead>
                   <tbody>
                     {st.compradores.map((c) => (
@@ -210,7 +210,7 @@ export default function AdminPrompts() {
                         <td>{c.maxTrocas} trocas</td>
                         <td><Enviado info={c} /></td>
                         <td className="actions">
-                          <button className="btn btn-outline btn-sm" onClick={() => excluir(c)}>Excluir</button>
+                          <button className="btn btn-outline btn-sm" onClick={() => excluir(c)} aria-label={`Excluir o comprador ${c.nome}`}>Excluir</button>
                         </td>
                       </tr>
                     ))}
@@ -236,7 +236,7 @@ export default function AdminPrompts() {
                     {s.problema && <div className="prompt-problema">{s.problema}</div>}
                     <Enviado info={s} />
                   </div>
-                  <button className="btn btn-outline btn-sm" onClick={() => escolherSlot(s)} disabled={enviando === s.id}>
+                  <button className="btn btn-outline btn-sm" onClick={() => escolherSlot(s)} disabled={enviando === s.id} aria-label={`${s.carregado ? 'Substituir' : 'Subir'} o prompt ${s.nome}`}>
                     {enviando === s.id ? 'Enviando…' : s.carregado ? 'Substituir' : 'Subir .md'}
                   </button>
                 </div>
