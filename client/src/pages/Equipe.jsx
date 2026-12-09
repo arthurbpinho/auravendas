@@ -97,13 +97,13 @@ function Painel({ dados }) {
         </div>
       </dl>
 
-      <div className="v2eq-painel v2eq-duas">
-        <section>
+      <div className="v2eq-duas">
+        <section className="v2eq-painel">
           <h3>Média por vendedor</h3>
           <p className="v2eq-legenda">Nota geral de 0 a 100. A linha tracejada é a média da equipe; abaixo dela, a barra fica clara.</p>
           <Ranking vendedores={comNota} mediaEquipe={equipe.media} />
         </section>
-        <section>
+        <section className="v2eq-painel">
           <h3>Critérios da equipe</h3>
           <p className="v2eq-legenda">Média de cada critério, de 0 a 10, em todas as conversas avaliadas.</p>
           <BarrasCriterios criterios={equipe.criterios} />
@@ -285,66 +285,67 @@ function FichaVendedor({ v, mediaEquipe, exemplo }) {
           </span>
         </div>
         {v.media != null && (
-          <dl className="v2eq-ficha-numeros">
-            <div className="v2eq-ficha-media"><dt>Média</dt><dd>{v.media}</dd></div>
-            <div><dt>Melhor</dt><dd>{v.melhor}</dd></div>
-            <div><dt>Última</dt><dd>{v.ultima}</dd></div>
-            <div>
-              <dt>Tendência</dt>
-              <dd className={seta ? `v2eq-tend ${seta}` : ''}>
-                {seta === 'sobe' ? `↑ ${v.tendencia}` : seta === 'cai' ? `↓ ${-v.tendencia}` : seta === 'estavel' ? '→ estável' : '—'}
-              </dd>
-            </div>
-            <div><dt>Playbook</dt><dd>{v.mediaPlaybook ?? '—'}</dd></div>
-          </dl>
+          <div className="v2eq-ficha-media" title={`Média ${v.media} de 100`}>
+            <b>{v.media}</b><small>média</small>
+          </div>
         )}
       </header>
 
-      <div className={`v2eq-ficha-corpo${v.serie.length > 0 ? '' : ' so-comentario'}`}>
-        {v.serie.length > 0 && (
-          <div className="v2eq-ficha-graficos">
-            <div>
-              <h5>Evolução <small>tracejado: média da equipe</small></h5>
-              <Evolucao serie={v.serie} mediaEquipe={mediaEquipe} />
-            </div>
-            <div>
-              <h5>Critérios</h5>
-              <BarrasCriterios criterios={v.criterios} compacto />
-            </div>
+      {v.media != null && (
+        <dl className="v2eq-ficha-numeros">
+          <div><dt>Melhor</dt><dd>{v.melhor}</dd></div>
+          <div><dt>Última</dt><dd>{v.ultima}</dd></div>
+          <div>
+            <dt>Tendência</dt>
+            <dd className={seta ? `v2eq-tend ${seta}` : ''}>
+              {seta === 'sobe' ? `↑ ${v.tendencia}` : seta === 'cai' ? `↓ ${-v.tendencia}` : seta === 'estavel' ? '→ estável' : '—'}
+            </dd>
           </div>
-        )}
+          <div><dt>Playbook</dt><dd>{v.mediaPlaybook ?? '—'}</dd></div>
+        </dl>
+      )}
 
-        <div className="v2eq-ficha-texto">
-          <div className="v2eq-comentario">
-            <h5>Comentário</h5>
-            <p className="v2eq-comentario-resumo">{c.resumo}</p>
-            <dl>
-              {c.fortes.length > 0 && (
-                <div className="forte"><dt>Pontos fortes</dt><dd>{c.fortes.join(', ')}.</dd></div>
-              )}
-              {c.desenvolver.length > 0 && (
-                <div className="desenvolver"><dt>A desenvolver</dt><dd>{c.desenvolver.join('; ')}.</dd></div>
-              )}
-              <div className="proximo"><dt>Próximo treino</dt><dd>{c.proximo}</dd></div>
-            </dl>
+      {v.serie.length > 0 && (
+        <div className="v2eq-ficha-graficos">
+          <div>
+            <h5>Evolução <small>tracejado: média da equipe</small></h5>
+            <Evolucao serie={v.serie} mediaEquipe={mediaEquipe} />
           </div>
-
-          {!exemplo && v.serie.length > 0 && (
-            <div className="v2eq-ultimas">
-              <h5>Últimas conversas</h5>
-              <ul>
-                {v.serie.slice(-3).reverse().map((s) => (
-                  <li key={s.id}>
-                    <Link to={`/conversas/${s.id}`}>{s.comprador}</Link>
-                    <span className="v2eq-ultimas-data">{dataCurta(s.data)}</span>
-                    <span className="v2eq-ultimas-nota" title={`Nota ${inteiro(s.nota)} de 100`}>{inteiro(s.nota)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <div>
+            <h5>Critérios</h5>
+            <BarrasCriterios criterios={v.criterios} compacto />
+          </div>
         </div>
+      )}
+
+      <div className="v2eq-comentario">
+        <h5>Comentário</h5>
+        <p className="v2eq-comentario-resumo">{c.resumo}</p>
+        <dl>
+          {c.fortes.length > 0 && (
+            <div className="forte"><dt>Pontos fortes</dt><dd>{c.fortes.join(', ')}.</dd></div>
+          )}
+          {c.desenvolver.length > 0 && (
+            <div className="desenvolver"><dt>A desenvolver</dt><dd>{c.desenvolver.join('; ')}.</dd></div>
+          )}
+          <div className="proximo"><dt>Próximo treino</dt><dd>{c.proximo}</dd></div>
+        </dl>
       </div>
+
+      {!exemplo && v.serie.length > 0 && (
+        <div className="v2eq-ultimas">
+          <h5>Últimas conversas</h5>
+          <ul>
+            {v.serie.slice(-3).reverse().map((s) => (
+              <li key={s.id}>
+                <Link to={`/conversas/${s.id}`}>{s.comprador}</Link>
+                <span className="v2eq-ultimas-data">{dataCurta(s.data)}</span>
+                <span className="v2eq-ultimas-nota" title={`Nota ${inteiro(s.nota)} de 100`}>{inteiro(s.nota)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </article>
   );
 }
