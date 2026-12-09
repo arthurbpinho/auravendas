@@ -368,17 +368,29 @@ export default function Conversa({ user }) {
     return (
       <div className="conversa-pagina v2-conversa">
         {error ? (
-          <div className="v2-erro-inicial">
-            <div className="alert error" role="alert">{error}</div>
-            <button type="button" className="btn btn-outline" onClick={() => navigate('/inicio')}>Voltar ao início</button>
+          <div className="v2-erro-inicial v3-card">
+            <p className="v3-erro-msg" role="alert">{error}</p>
+            <button type="button" className="btn btn-primary" onClick={() => navigate('/inicio')}>Voltar ao início</button>
           </div>
         ) : (
-          <div className="palco v2-palco-espera">
-            <div className="palco-topo" aria-hidden="true" />
-            <div className="v2-espera-corpo" role="status">
-              <span className="spinner" aria-hidden="true" /> <span>Carregando a conversa…</span>
+          <>
+          <div className="v3-espera-cabeca" aria-hidden="true">
+            <span /><span />
+            <div className="v3-card" />
+          </div>
+          <div className="conversa-grade v3-espera-grade">
+            <div className="palco v2-palco-espera">
+              <div className="palco-topo" aria-hidden="true" />
+              <div className="v2-espera-corpo" role="status">
+                <span className="spinner" aria-hidden="true" /> <span>Carregando a conversa…</span>
+              </div>
+            </div>
+            <div className="v3-espera-lado" aria-hidden="true">
+              <div className="v3-card v3-espera-ficha"><span /><span /><span /><span /></div>
+              <div className="v3-card v3-espera-curto" />
             </div>
           </div>
+          </>
         )}
       </div>
     );
@@ -559,12 +571,18 @@ export default function Conversa({ user }) {
             </p>
           )}
           {sessao.demo && <GuiaDaDemo sessao={sessao} />}
-          <details className="lado-bloco" open>
-            <summary>Ficha do caso</summary>
-            {ficha === false
-              ? <p className="lado-info">Não foi possível carregar a ficha. Recarregue a página para tentar de novo.</p>
-              : ficha ? <Markdown text={ficha} semTituloPrincipal /> : <span className="carregando-linha" role="status"><span className="spinner spinner-sm" aria-hidden="true" /> Carregando a ficha…</span>}
-          </details>
+          <div className="v3-card v3-ficha">
+            <details className="lado-bloco" open>
+              <summary>Ficha do caso</summary>
+              {ficha === false
+                ? <p className="lado-info">Não foi possível carregar a ficha. Recarregue a página para tentar de novo.</p>
+                : ficha ? <Markdown text={ficha} semTituloPrincipal /> : <span className="carregando-linha" role="status"><span className="spinner spinner-sm" aria-hidden="true" /> Carregando a ficha…</span>}
+            </details>
+            <p className="nota-ilustrativa">
+              Os preços e as regras desta simulação são ilustrativos: use os do portfólio.{' '}
+              <button type="button" className="btn btn-link" onClick={() => abrirPainel('portfolio')}>Abrir o portfólio</button>
+            </p>
+          </div>
           {pb && (
             <details className="lado-bloco">
               <summary>Etapas do playbook nesta conversa</summary>
@@ -574,10 +592,6 @@ export default function Conversa({ user }) {
               <button type="button" className="btn btn-link" onClick={() => abrirPainel('playbook')}>Abrir o playbook</button>
             </details>
           )}
-          <p className="nota-ilustrativa">
-            Os preços e as regras desta simulação são ilustrativos: use os do portfólio.{' '}
-            <button type="button" className="btn btn-link" onClick={() => abrirPainel('portfolio')}>Abrir o portfólio</button>
-          </p>
           <details className="lado-bloco">
             <summary>Ajustes</summary>
             {isAdmin && (
