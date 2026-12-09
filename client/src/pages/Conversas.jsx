@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { MODO_AVAL_ROTULO } from '../treino';
-import '../ux/historico.css';
+import '../ux/v2_historico.css';
 
 export const STATUS_ROTULO = {
   em_andamento: 'Em andamento',
@@ -72,15 +72,19 @@ function Evolucao({ itens }) {
   const linhas = evolucao(itens);
   if (!linhas.length) return null;
   return (
-    <div className="hist-evolucao">
+    <div className="v2h-evolucao">
       {linhas.map(([modo, notas]) => {
         const dif = notas[notas.length - 1] - notas[0];
         const sentido = dif > 0 ? `subiu ${dif}` : dif < 0 ? `caiu ${-dif}` : 'igual';
+        const tom = dif > 0 ? 'sobe' : dif < 0 ? 'desce' : 'igual';
         return (
           <p key={modo}>
-            <span className="hist-evolucao-rotulo">{MODO_AVAL_ROTULO[modo] || modo}:</span>{' '}
-            <span className="hist-evolucao-notas">{notas.join(' → ')}</span>{' '}
-            <span className="hist-evolucao-dif">({sentido} desde a primeira)</span>
+            <span className="v2h-evolucao-rotulo">{MODO_AVAL_ROTULO[modo] || modo}</span>
+            <span className="v2h-evolucao-notas">
+              {notas.slice(0, -1).map((n, i) => <span key={i}>{n} <span aria-hidden="true">→</span> </span>)}
+              <b>{notas[notas.length - 1]}</b>
+            </span>
+            <span className={`v2h-evolucao-dif v2h-${tom}`}>{sentido} desde a primeira</span>
           </p>
         );
       })}
@@ -88,26 +92,32 @@ function Evolucao({ itens }) {
   );
 }
 
+// Uma tentativa é uma linha inteira clicável: quando, situação, nota e ação.
 function Tentativa({ s, numero, user }) {
   const { href, aberta } = destino(s, user);
   const quem = quemConversou(s);
   return (
-    <li className="hist-tentativa">
-      <Link to={href} className="hist-tentativa-link">
-        <span className="hist-tentativa-titulo">
-          {numero ? `Tentativa ${numero}` : 'Conversa'}
-          <span className="hist-tentativa-data"> · {dataHora(s.iniciadaEm)}</span>
-        </span>
-        <span className="hist-tentativa-acao">{aberta ? 'Continuar' : s.status === 'avaliada' ? 'Ver retorno' : 'Abrir'}</span>
+    <li className={`v2h-tentativa${aberta ? ' v2h-aberta' : ''}`}>
+      <Link to={href} className="v2h-linha">
+        <span className="v2h-quando">
+          <span className="v2h-titulo">{numero ? `Tentativa ${numero}` : 'Conversa'}</span>
+          <span className="v2h-sr">, </span>
+          <span className="v2h-data">{dataHora(s.iniciadaEm)}</span>
+        </span>{' '}
+        <span className="v2h-detalhes">
+          <span className={`v2h-situacao v2h-situacao-${s.status}`}>{STATUS_ROTULO[s.status] || s.status}</span>{' '}
+          {quem && <><span>{quem}</span>{' '}</>}
+          {s.modoAval && <><span>{MODO_AVAL_ROTULO[s.modoAval]}</span>{' '}</>}
+          <span>{s.trocas} {s.trocas === 1 ? 'troca' : 'trocas'}</span>
+          {s.aviso && <>{' '}<span className="v2h-aviso" title="A avaliação registrou um aviso de credibilidade">aviso</span></>}
+        </span>{' '}
+        <span className="v2h-nota">
+          {temNota(s)
+            ? <><span className="v2h-sr">Nota </span><b>{Math.round(Number(s.nota))}</b><small> de 100</small></>
+            : <span className="v2h-sem-nota" aria-hidden="true">—</span>}
+        </span>{' '}
+        <span className="v2h-acao">{aberta ? 'Continuar' : s.status === 'avaliada' ? 'Ver retorno' : 'Abrir'}</span>
       </Link>
-      <p className="hist-tentativa-detalhes">
-        <span className={`hist-situacao hist-situacao-${s.status}`}>{STATUS_ROTULO[s.status] || s.status}</span>
-        {quem && <span>{quem}</span>}
-        {s.modoAval && <span>{MODO_AVAL_ROTULO[s.modoAval]}</span>}
-        <span>{s.trocas} {s.trocas === 1 ? 'troca' : 'trocas'}</span>
-        {temNota(s) && <span className="hist-nota">Nota {Math.round(Number(s.nota))} de 100</span>}
-        {s.aviso && <span className="chip chip-aviso" title="A avaliação registrou um aviso de credibilidade">aviso</span>}
-      </p>
     </li>
   );
 }
@@ -147,7 +157,7 @@ export default function Conversas({ user }) {
   const grupos = useMemo(() => agrupar(filtrada, isAdmin), [filtrada, isAdmin]);
 
   return (
-    <div className="historico">
+    <div className="historico v2-historico">
       <div className="page-header">
         <div className="eyebrow">Histórico</div>
         <h2>{isAdmin ? <>Retornos da <span className="accent">equipe</span></> : <>Meus <span className="accent">retornos</span></>}</h2>
@@ -158,13 +168,13 @@ export default function Conversas({ user }) {
       {error && <div className="alert error">{error}</div>}
 
       {!lista && !error && (
-        <div className="card hist-vazio" role="status">
-          <span className="spinner" aria-hidden="true" /> <span>Carregando o histórico…</span>
+        <div className="v2h-estado v2h-carregando" role="status">
+          <span className="spinner spinner-sm" aria-hidden="true" /> <span>Carregando o histórico…</span>
         </div>
       )}
 
       {lista && lista.length === 0 && (
-        <div className="card hist-vazio">
+        <div className="v2h-estado">
           <p>{isAdmin ? 'A equipe ainda não fez nenhuma conversa.' : 'Você ainda não fez nenhuma conversa.'}</p>
           <Link to="/inicio" className="btn btn-primary">Fazer a primeira simulação</Link>
         </div>
@@ -172,9 +182,9 @@ export default function Conversas({ user }) {
 
       {lista && lista.length > 0 && (
         <>
-          <div className="hist-controles">
+          <div className="v2h-controles">
             {(temAssistidas || filtro) && (
-              <div className="hist-filtro" role="group" aria-label="Quais conversas mostrar">
+              <div className="v2h-filtro" role="group" aria-label="Quais conversas mostrar">
                 {FILTROS.map((f) => (
                   <button
                     key={f.id}
@@ -189,7 +199,7 @@ export default function Conversas({ user }) {
               </div>
             )}
             {isAdmin && vendedores.length > 1 && (
-              <label className="hist-vendedor">
+              <label className="v2h-vendedor">
                 <span>Vendedor</span>
                 <select value={vendedor} onChange={(e) => setVendedor(e.target.value)}>
                   <option value="">Todos</option>
@@ -197,35 +207,35 @@ export default function Conversas({ user }) {
                 </select>
               </label>
             )}
+            <p className="v2h-contagem" aria-live="polite">
+              {filtrada.length} {filtrada.length === 1 ? 'conversa' : 'conversas'}
+              {filtroAtivo === 'minhas' && temAssistidas ? ' (sem as assistidas)' : ''}
+            </p>
           </div>
-          <p className="hist-contagem" aria-live="polite">
-            {filtrada.length} {filtrada.length === 1 ? 'conversa' : 'conversas'}
-            {filtroAtivo === 'minhas' && temAssistidas ? ' (sem as assistidas)' : ''}
-          </p>
 
           {grupos.length === 0 ? (
-            <div className="card hist-vazio">
+            <div className="v2h-estado">
               <p>Nenhuma conversa neste filtro.</p>
               {filtroAtivo === 'minhas' && !isAdmin && <Link to="/inicio" className="btn btn-primary">Fazer a primeira simulação</Link>}
             </div>
           ) : (
-            <div className="hist-grupos">
+            <div className="v2h-grupos">
               {grupos.map((g) => {
                 const proprias = g.itens.filter((s) => !assistida(s));
                 return (
-                  <section key={g.chave} className="card hist-grupo" aria-label={`Conversas com ${g.compradorNome}`}>
-                    <header className="hist-grupo-topo">
-                      <div>
+                  <section key={g.chave} className="v2h-grupo" aria-label={`Conversas com ${g.compradorNome}`}>
+                    <header className="v2h-grupo-topo">
+                      <div className="v2h-grupo-nome">
+                        {isAdmin && <p className="v2h-grupo-vendedor">{g.vendedor}</p>}
                         <h3>{g.compradorNome}</h3>
-                        <p className="hist-grupo-sub">
-                          {isAdmin && <>{g.vendedor} · </>}
+                        <p className="v2h-grupo-sub">
                           {g.tipo ? maiuscula(g.tipo) : 'Versão anterior'}{g.canalNome ? `, ${g.canalNome}` : ''}
                           {' · '}{proprias.length} {proprias.length === 1 ? 'tentativa' : 'tentativas'}
                         </p>
                       </div>
+                      <Evolucao itens={g.itens} />
                     </header>
-                    <Evolucao itens={g.itens} />
-                    <ol className="hist-tentativas">
+                    <ol className="v2h-tentativas">
                       {g.itens.map((s) => (
                         <Tentativa
                           key={s.id}
