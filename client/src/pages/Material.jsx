@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, Navigate, NavLink, Link, useLocation } from 'react-router-dom';
 import { api } from '../api';
 import Markdown, { titulosDe, normalizar } from '../components/Markdown';
 import '../ux/preparo_material.css';
+import '../ux/v2_material.css';
 
 const TEXTO = {
   playbook: {
@@ -23,22 +24,31 @@ function etapaDaSecao(secao, etapas, usadas) {
   return etapas.find((e) => !usadas.has(e.id) && (t.includes(normalizar(e.nome)) || t.startsWith(normalizar(e.id))));
 }
 
+// Chave letra a letra: o mesmo comprimento do texto original, para o índice
+// achado na chave valer no texto (o NFD de normalizar() muda o comprimento quando há acento).
+function chaveDe(puro) {
+  return puro.split('').map((ch) => (normalizar(ch) || ' ')[0]).join('');
+}
+
 function Praticar({ etapa, compradores, rotulo = true }) {
   const lista = compradores.filter((c) => etapa.contatos.includes(c.tipo));
   if (!lista.length) return null;
   return (
-    <div className="praticar">
-      {rotulo && <span className="praticar-rotulo">Praticar esta etapa</span>}
-      <div className="praticar-links">
+    <div className="v2-praticar">
+      {rotulo && <span className="v2-praticar-rotulo">Praticar esta etapa</span>}
+      <div className="v2-praticar-links">
         {lista.map((c) => (
-          <Link key={c.id} className="praticar-link" to={`/compradores/${c.id}`}>
-            Praticar com {c.nome}
+          <Link key={c.id} className="v2-praticar-link" to={`/compradores/${c.id}`}>
+            Praticar com {c.nome}<span className="v2-praticar-seta" aria-hidden="true">→</span>
           </Link>
         ))}
       </div>
     </div>
   );
 }
+
+// Linha a partir da qual uma seção conta como "a que está sendo lida".
+const LINHA_DE_LEITURA = 120;
 
 export default function Material() {
   const { qual } = useParams();
@@ -47,6 +57,8 @@ export default function Material() {
   const [compradores, setCompradores] = useState([]);
   const [error, setError] = useState('');
   const [busca, setBusca] = useState('');
+  const [ativa, setAtiva] = useState('');
+  const indiceRef = useRef(null);
   // Índice aberto no computador; no celular começa fechado para não empurrar o texto.
   const [indiceAberto] = useState(() => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(min-width: 900px)').matches);
 
@@ -58,6 +70,9 @@ export default function Material() {
   const texto = mat && TEXTO[qual] ? mat[qual] : '';
   const prefixo = `${qual}-`;
   const secoes = useMemo(() => titulosDe(texto, { semTituloPrincipal: true, prefixo }), [texto, prefixo]);
+  const indice = useMemo(() => secoes.filter((s) => s.nivel <= 3), [secoes]);
+  const nivelTopo = secoes.length ? Math.min(...secoes.map((s) => s.nivel)) : 0;
+  const idsIndice = indice.map((s) => s.id).join('|');
 
   // Endereço com #seção: rolar até ela quando o texto chega.
   useEffect(() => {
@@ -67,6 +82,35 @@ export default function Material() {
     const alvo = document.getElementById(alvoId);
     if (alvo) alvo.scrollIntoView();
   }, [texto, location.hash]);
+
+  // Marca no índice a seção que está sendo lida.
+  useEffect(() => {
+    if (!texto || !idsIndice) return undefined;
+    const ids = idsIndice.split('|');
+    let quadro = 0;
+    function medir() {
+      quadro = 0;
+      let atual = '';
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= LINHA_DE_LEITURA) atual = id;
+        else break;
+      }
+      const doc = document.documentElement;
+      if (atual && window.innerHeight + window.scrollY >= doc.scrollHeight - 2) atual = ids[ids.length - 1];
+      setAtiva(atual);
+    }
+    function aoRolar() { if (!quadro) quadro = requestAnimationFrame(medir); }
+    medir();
+    window.addEventListener('scroll', aoRolar, { passive: true });
+    window.addEventListener('resize', aoRolar);
+    return () => {
+      window.removeEventListener('scroll', aoRolar);
+      window.removeEventListener('resize', aoRolar);
+      if (quadro) cancelAnimationFrame(quadro);
+    };
+  }, [texto, idsIndice]);
 
   // "Praticar com…" no fim de cada seção que corresponde a uma etapa do playbook.
   const praticarPorSecao = useMemo(() => {
@@ -90,62 +134,83 @@ export default function Material() {
 
   function trecho(s) {
     const puro = s.texto.trim();
-    // Normaliza letra a letra para o índice valer no texto original (o NFD
-    // de normalizar() muda o comprimento quando há acento).
-    const chave = puro.split('').map((ch) => (normalizar(ch) || ' ')[0]).join('');
-    const i = chave.indexOf(termo);
+    const i = chaveDe(puro).indexOf(termo);
     if (i < 0) return puro.slice(0, 140);
     const ini = Math.max(0, i - 50);
     return `${ini > 0 ? '…' : ''}${puro.slice(ini, i + termo.length + 90)}…`;
   }
 
+  // O termo buscado em destaque dentro do trecho.
+  function realcar(txt) {
+    const i = chaveDe(txt).indexOf(termo);
+    if (i < 0) return txt;
+    return <>{txt.slice(0, i)}<mark>{txt.slice(i, i + termo.length)}</mark>{txt.slice(i + termo.length)}</>;
+  }
+
+  function abrirIndice() {
+    if (indiceRef.current) indiceRef.current.open = true;
+  }
+
+  function fimDaSecao(s) {
+    const praticar = praticarPorSecao.has(s.id)
+      ? <Praticar etapa={praticarPorSecao.get(s.id)} compradores={compradores} />
+      : null;
+    // No celular o índice fica lá em cima: cada seção principal termina com a volta a ele.
+    const volta = s.nivel === nivelTopo && indice.length > 1
+      ? <a className="v2-mat-volta" href="#material-indice" onClick={abrirIndice}>Voltar ao índice</a>
+      : null;
+    if (!praticar && !volta) return null;
+    return <>{praticar}{volta}</>;
+  }
+
   if (!TEXTO[qual]) return <Navigate to="/inicio" replace />;
   const t = TEXTO[qual];
-  const indice = secoes.filter((s) => s.nivel <= 3);
+  const nomeDoMaterial = qual === 'playbook' ? 'playbook' : 'portfólio';
 
   return (
-    <div>
-      <div className="page-header">
+    <div className="v2-material">
+      <div className="page-header v2-mat-cabeca">
         <div className="eyebrow">{t.eyebrow}</div>
         <h2>{t.titulo}</h2>
         <p>{t.sub}</p>
-        <div className="ornament" />
       </div>
 
-      <nav className="prep-abas material-trocar" aria-label="Materiais">
-        <NavLink to="/material/playbook" className={({ isActive }) => `prep-aba ${isActive ? 'ativa' : ''}`}>Playbook</NavLink>
-        <NavLink to="/material/portfolio" className={({ isActive }) => `prep-aba ${isActive ? 'ativa' : ''}`}>Portfólio</NavLink>
+      <nav className="v2-mat-abas" aria-label="Materiais">
+        <NavLink to="/material/playbook" className={({ isActive }) => `v2-mat-aba ${isActive ? 'ativa' : ''}`}>Playbook</NavLink>
+        <NavLink to="/material/portfolio" className={({ isActive }) => `v2-mat-aba ${isActive ? 'ativa' : ''}`}>Portfólio</NavLink>
       </nav>
 
       {error && <div className="alert error">{error}</div>}
       {!mat && !error && (
-        <div className="card carregando" role="status"><span className="spinner" aria-hidden="true" /> Carregando o material…</div>
+        <p className="v2-mat-estado" role="status"><span className="spinner spinner-sm" aria-hidden="true" /> Carregando o material…</p>
       )}
-      {mat && !texto && <div className="card" style={{ color: 'var(--ink-soft)' }}>Este material ainda não foi enviado pelo gestor.</div>}
+      {mat && !texto && <p className="v2-mat-estado">Este material ainda não foi enviado pelo gestor.</p>}
       {mat && texto && (
-        <div className="material-grade">
-          <aside className="material-lado" aria-label="Busca e índice">
-            <div className="material-busca">
-              <label htmlFor="busca-material">Buscar no {qual === 'playbook' ? 'playbook' : 'portfólio'}</label>
+        <div className="v2-mat-grade">
+          <aside className="v2-mat-lado" aria-label="Busca e índice">
+            <div className="v2-mat-busca">
+              <label htmlFor="busca-material">Buscar no {nomeDoMaterial}</label>
               <input
                 id="busca-material"
                 type="search"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                placeholder="Ex.: objeção, preço, renovação"
+                placeholder="Ex.: objeção, preço"
                 autoComplete="off"
               />
               {termo.length >= 2 && (
-                <div className="material-achados" role="status">
-                  <p className="achados-total">
+                <div className="v2-mat-achados" role="status">
+                  <p className="v2-mat-achados-total">
                     {achados.length === 0 ? 'Nada encontrado.' : achados.length === 1 ? '1 seção encontrada.' : `${achados.length} seções encontradas.`}
                   </p>
                   {achados.length > 0 && (
                     <ul>
                       {achados.slice(0, 12).map((s) => (
                         <li key={s.id}>
-                          <a href={`#${s.id}`}><strong>{s.titulo}</strong></a>
-                          <span>{trecho(s)}</span>
+                          <a href={`#${s.id}`}>
+                            <strong>{s.titulo}</strong>
+                            <span>{realcar(trecho(s))}</span>
+                          </a>
                         </li>
                       ))}
                     </ul>
@@ -154,37 +219,39 @@ export default function Material() {
               )}
             </div>
             {indice.length > 1 && (
-              <details className="material-indice" open={indiceAberto}>
+              <details className="v2-mat-indice" id="material-indice" ref={indiceRef} open={indiceAberto}>
                 <summary>Nesta página</summary>
                 <ol>
                   {indice.map((s) => (
-                    <li key={s.id} className={`nivel-${s.nivel}`}><a href={`#${s.id}`}>{s.titulo}</a></li>
+                    <li key={s.id} className={`nivel-${s.nivel}`}>
+                      <a href={`#${s.id}`} aria-current={ativa === s.id ? 'location' : undefined}>{s.titulo}</a>
+                    </li>
                   ))}
                 </ol>
               </details>
             )}
           </aside>
 
-          <div className="card material material-doc">
+          <article className="v2-mat-doc">
             <Markdown
               text={texto}
               semTituloPrincipal
               ancoras
               prefixo={prefixo}
-              fimDaSecao={(s) => (praticarPorSecao.has(s.id) ? <Praticar etapa={praticarPorSecao.get(s.id)} compradores={compradores} /> : null)}
+              fimDaSecao={fimDaSecao}
             />
             {etapasSemSecao.length > 0 && (
-              <section className="praticar-fim" aria-labelledby="praticar-titulo">
+              <section className="v2-praticar-fim" aria-labelledby="praticar-titulo">
                 <h4 id="praticar-titulo">Praticar cada etapa</h4>
                 {etapasSemSecao.map((e) => (
-                  <div key={e.id} className="praticar-etapa">
+                  <div key={e.id} className="v2-praticar-etapa">
                     <strong>{e.nome}</strong>
                     <Praticar etapa={e} compradores={compradores} rotulo={false} />
                   </div>
                 ))}
               </section>
             )}
-          </div>
+          </article>
         </div>
       )}
     </div>
