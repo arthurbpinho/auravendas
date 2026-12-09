@@ -148,12 +148,13 @@ export default function Inicio({ user }) {
                 {compradores.map((c, i) => {
                   const e = estados[c.id];
                   const feita = !!(e && e.feitas > 0);
+                  // O trecho até a parada seguinte só se pinta se as duas já foram feitas.
+                  const prox = compradores[i + 1] && estados[compradores[i + 1].id];
+                  const trechoFeito = feita && !!(prox && prox.feitas > 0);
                   return (
-                    <li key={c.id} className={`nav-parada${feita ? ' feita' : ''}`}>
-                      <span className="nav-parada-marco" aria-hidden="true">
-                        {String(i + 1).padStart(2, '0')}
-                        {feita && <span className="nav-parada-check">✓</span>}
-                      </span>
+                    <li key={c.id} className={`nav-parada${feita ? ' feita' : ''}${trechoFeito ? ' trecho-feito' : ''}`}>
+                      <span className="nav-parada-no" aria-hidden="true">{feita ? '✓' : ''}</span>
+                      <span className="nav-parada-marco" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                       <div className="nav-parada-corpo">
                         <p className="nav-parada-etapa">
                           <span className="nav-parada-icone" aria-hidden="true">{ICONE_CANAL[c.canal]}</span>

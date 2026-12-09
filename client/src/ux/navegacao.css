@@ -70,8 +70,9 @@
 .nav-proximo-acoes .btn-primary:hover:not(:disabled) { background: #2fcbc6; color: var(--deep); }
 .nav-proximo-acoes .btn-link { color: var(--aura); }
 
-/* O caminho do cliente: um painel, três paradas numeradas, divididas por
-   linhas finas. A barra no alto de cada parada é o progresso. */
+/* O caminho do cliente: um percurso. Cada parada tem um marco na linha;
+   a linha liga um marco ao seguinte. Tracejada = trecho ainda por fazer;
+   cheia na cor da marca = trecho entre duas paradas já feitas. */
 .nav-caminho .secao-titulo { margin-top: 40px; }
 .nav-caminho .secao-titulo a { font-size: 14.5px; }
 .nav-caminho-lista {
@@ -79,18 +80,26 @@
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
 }
-.nav-parada {
-  display: flex; flex-direction: column; gap: 14px; padding: 24px 26px 26px;
-  box-shadow: inset 0 3px 0 var(--line);
+.nav-parada { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 28px 26px 26px; }
+/* Marco na linha: anel vazio; feito = disco cheio com o visto. */
+.nav-parada-no {
+  position: relative; z-index: 1; flex: none; width: 20px; height: 20px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 2px solid var(--line-strong);
+  font-size: 11px; font-weight: 800; line-height: 1; color: var(--on-brand);
 }
-.nav-parada + .nav-parada { border-left: 1px solid var(--line); }
-.nav-parada.feita { box-shadow: inset 0 3px 0 var(--brand); }
+.nav-parada.feita .nav-parada-no { background: var(--brand); border-color: var(--brand); }
+/* O trecho até o marco seguinte (6 px de folga de cada lado). */
+.nav-parada:not(:last-child)::after {
+  content: ""; position: absolute; top: 37px; left: 52px; right: -20px; height: 0;
+  border-top: 2px dashed var(--line-field);
+}
+.nav-parada.trecho-feito::after { border-top-style: solid; border-top-color: var(--brand); }
 .nav-parada-marco {
   display: flex; align-items: center; gap: 10px;
   font-size: 34px; font-weight: 300; line-height: 1; letter-spacing: 0.01em; color: var(--aura-ink);
   font-variant-numeric: tabular-nums;
 }
-.nav-parada-check { font-size: 17px; font-weight: 800; color: var(--success); }
 .nav-parada-corpo { flex: 1; display: flex; flex-direction: column; }
 .nav-parada-etapa {
   margin: 0 0 10px; display: flex; align-items: center; gap: 7px;
@@ -121,16 +130,22 @@
 .nav-em-breve-lista h4 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--ink-soft); }
 .nav-em-breve-lista p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-faint); }
 
-/* Até 1100 px o caminho fica em pé: número à esquerda, linha fina entre as paradas. */
+/* Até 1100 px o caminho fica em pé: marcos à esquerda, a linha desce de um ao outro. */
 @media (max-width: 1100px) {
   .nav-caminho-lista { grid-auto-flow: row; grid-auto-columns: auto; }
   .nav-parada {
-    display: grid; grid-template-columns: 52px 1fr; gap: 0 14px; padding: 20px 22px 22px 18px;
-    box-shadow: inset 3px 0 0 var(--line);
+    display: grid; grid-template-columns: 20px 1fr; grid-template-areas: "no marco" ". corpo";
+    gap: 10px 16px; padding: 20px 22px 20px 18px;
   }
-  .nav-parada.feita { box-shadow: inset 3px 0 0 var(--brand); }
-  .nav-parada + .nav-parada { border-left: none; border-top: 1px solid var(--line); }
-  .nav-parada-marco { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 28px; }
+  .nav-parada-no { grid-area: no; align-self: center; }
+  .nav-parada-marco { grid-area: marco; font-size: 28px; }
+  .nav-parada-corpo { grid-area: corpo; }
+  /* Marco a 24 px do topo (20 + (28 - 20) / 2); a linha vai de 6 px abaixo dele até 6 px antes do seguinte. */
+  .nav-parada:not(:last-child)::after {
+    top: 50px; bottom: -18px; left: 27px; right: auto; width: 0; height: auto;
+    border-top: none; border-left: 2px dashed var(--line-field);
+  }
+  .nav-parada.trecho-feito::after { border-left-style: solid; border-left-color: var(--brand); }
   .nav-parada-estado { margin: 12px 0 14px; }
 }
 
@@ -142,8 +157,10 @@
   .nav-proximo-acoes { gap: 10px 20px; }
   .nav-caminho .secao-titulo { margin: 32px 0 8px; flex-wrap: wrap; row-gap: 0; }
   .nav-caminho .secao-titulo a { display: inline-flex; align-items: center; min-height: 44px; }
-  .nav-parada { grid-template-columns: 40px 1fr; padding: 18px 16px 18px 14px; }
+  .nav-parada { column-gap: 14px; padding: 18px 16px 18px 14px; }
   .nav-parada-marco { font-size: 24px; }
+  /* Marco a 20 px do topo (18 + (24 - 20) / 2). */
+  .nav-parada:not(:last-child)::after { top: 46px; bottom: -14px; left: 23px; }
   .nav-parada-nome { font-size: 19px; }
   .nav-em-breve { margin-top: 44px; }
   .nav-em-breve-lista li { grid-template-columns: 1fr; }
