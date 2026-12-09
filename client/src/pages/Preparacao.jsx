@@ -132,7 +132,7 @@ export default function Preparacao() {
       <div className="v2p-grade">
         <div className="v2p-principal">
           {previa && (
-            <section className="v2p-previa" aria-labelledby="prep-previa-titulo">
+            <section className="v2p-previa v2p-cartao" aria-labelledby="prep-previa-titulo">
               <h3 id="prep-previa-titulo">
                 Mensagem que chegou {previa.dia}{previa.hora ? `, às ${previa.hora}` : ''}
               </h3>
@@ -141,68 +141,70 @@ export default function Preparacao() {
             </section>
           )}
 
-          <div className="v2p-abas" role="tablist" aria-label="Material de preparo">
-            {abas.map(([k, rotulo], i) => (
-              <button
-                key={k}
-                ref={(el) => { abasRef.current[i] = el; }}
-                type="button"
-                role="tab"
-                id={`prep-aba-${k}`}
-                aria-selected={aba === k}
-                aria-controls="prep-painel"
-                tabIndex={aba === k ? 0 : -1}
-                className={`v2p-aba ${aba === k ? 'ativa' : ''}`}
-                onClick={() => setAba(k)}
-                onKeyDown={(e) => teclaAbas(e, i)}
-              >
-                {rotulo}
-              </button>
-            ))}
-          </div>
+          <div className="v2p-caso v2p-cartao v2p-faixa">
+            <div className="v2p-abas" role="tablist" aria-label="Material de preparo">
+              {abas.map(([k, rotulo], i) => (
+                <button
+                  key={k}
+                  ref={(el) => { abasRef.current[i] = el; }}
+                  type="button"
+                  role="tab"
+                  id={`prep-aba-${k}`}
+                  aria-selected={aba === k}
+                  aria-controls="prep-painel"
+                  tabIndex={aba === k ? 0 : -1}
+                  className={`v2p-aba ${aba === k ? 'ativa' : ''}`}
+                  onClick={() => setAba(k)}
+                  onKeyDown={(e) => teclaAbas(e, i)}
+                >
+                  {rotulo}
+                </button>
+              ))}
+            </div>
 
-          <div
-            className={`v2p-painel ${aba === 'ficha' ? 'v2p-painel-ficha' : ''}`}
-            role="tabpanel"
-            id="prep-painel"
-            aria-labelledby={`prep-aba-${aba}`}
-            tabIndex={0}
-          >
-            {aba === 'ficha' && <Markdown text={comprador.ficha} />}
-            {aba === 'portfolio' && <Markdown text={mat.portfolio} />}
-            {aba === 'playbook' && (
-              <>
-                {!pb && <p className="v2p-nota">Na avaliação geral ninguém espera que você conheça o playbook. Ele está aqui para consulta.</p>}
-                <Markdown text={mat.playbook} />
-              </>
-            )}
-            {aba === 'avaliacao' && (
-              <div className="md">
-                <p>
-                  {pb
-                    ? 'Pelo playbook: oito critérios de venda (30% da nota) e as quatro etapas do playbook (70%).'
-                    : 'Avaliação geral: oito critérios de venda, cada um de 0 a 10, avaliados pelo que funciona numa venda, do seu jeito. A nota é a média, de 0 a 100.'}
-                </p>
-                <h5>Os critérios</h5>
-                <ol className="v2p-definicoes">
-                  {mat.criterios.map((c) => (
-                    <li key={c.id}><strong>{c.nome}</strong> <span>{c.definicao}</span></li>
-                  ))}
-                </ol>
-                {pb && (
-                  <>
-                    <h5>As etapas do playbook nesta conversa</h5>
-                    <ul className="v2p-definicoes v2p-definicoes-etapas">
-                      {etapas.map((e) => <li key={e.id}><strong>{e.nome}</strong> <span>{e.lembrete}</span></li>)}
-                    </ul>
-                  </>
-                )}
-              </div>
-            )}
+            <div
+              className={`v2p-painel ${aba === 'ficha' ? 'v2p-painel-ficha' : ''}`}
+              role="tabpanel"
+              id="prep-painel"
+              aria-labelledby={`prep-aba-${aba}`}
+              tabIndex={0}
+            >
+              {aba === 'ficha' && <Markdown text={comprador.ficha} />}
+              {aba === 'portfolio' && <Markdown text={mat.portfolio} />}
+              {aba === 'playbook' && (
+                <>
+                  {!pb && <p className="v2p-nota">Na avaliação geral ninguém espera que você conheça o playbook. Ele está aqui para consulta.</p>}
+                  <Markdown text={mat.playbook} />
+                </>
+              )}
+              {aba === 'avaliacao' && (
+                <div className="md">
+                  <p>
+                    {pb
+                      ? 'Pelo playbook: oito critérios de venda (30% da nota) e as quatro etapas do playbook (70%).'
+                      : 'Avaliação geral: oito critérios de venda, cada um de 0 a 10, avaliados pelo que funciona numa venda, do seu jeito. A nota é a média, de 0 a 100.'}
+                  </p>
+                  <h5>Os critérios</h5>
+                  <ol className="v2p-definicoes">
+                    {mat.criterios.map((c) => (
+                      <li key={c.id}><strong>{c.nome}</strong> <span>{c.definicao}</span></li>
+                    ))}
+                  </ol>
+                  {pb && (
+                    <>
+                      <h5>As etapas do playbook nesta conversa</h5>
+                      <ul className="v2p-definicoes v2p-definicoes-etapas">
+                        {etapas.map((e) => <li key={e.id}><strong>{e.nome}</strong> <span>{e.lembrete}</span></li>)}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
-        <aside className="v2p-lado" aria-labelledby="prep-criterios-titulo">
+        <aside className="v2p-lado v2p-cartao" aria-labelledby="prep-criterios-titulo">
           <h3 id="prep-criterios-titulo">O que vai ser avaliado</h3>
           <div className="v2p-modo">
             <span id="prep-modo-rotulo">Avaliação</span>
@@ -252,7 +254,7 @@ export default function Preparacao() {
         </aside>
       </div>
 
-      <section className="v2p-antes" aria-labelledby="prep-antes-titulo">
+      <section className="v2p-antes v2p-cartao" aria-labelledby="prep-antes-titulo">
         <h3 id="prep-antes-titulo">Antes de começar</h3>
         <p className="v2p-antes-texto">
           {comprador.inicio || 'Quem começa é você.'} A conversa termina quando o comprador encerra ou quando você

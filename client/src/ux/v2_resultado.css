@@ -3,11 +3,34 @@
    seções numeradas e fios finos; abaixo, o que o sustenta, recolhido;
    a nota fecha, discreta; o próximo passo leva o único botão cheio.
    Cor só onde há significado; nota baixa nunca em vermelho.
+   v3 (08/12/2026), pelo gosto do dono: cada bloco volta a ser um cartão
+   branco com sombra suave sobre o fundo tingido. O retorno e o próximo passo
+   levam a faixa verde-escura no alto; fios finos só dentro dos cartões.
    Tudo com escopo em .v2-resultado; só tokens de index.css. */
 
 .v2-resultado {
   --v2-num: 3.25rem;      /* coluna do número */
   --v2-largura: 860px;    /* a mesma do cabeçalho (.page-header) */
+  --v3r-borda: rgba(6, 47, 46, 0.07);
+  --v3r-sombra: 0 1px 2px rgba(6, 47, 46, 0.05), 0 10px 28px -8px rgba(6, 47, 46, 0.14);
+  --v3r-px: 32px;         /* respiro lateral dentro do cartão */
+  --v3r-gap: 20px;        /* entre cartões */
+}
+[data-theme="dark"] .v2-resultado {
+  --v3r-borda: var(--line);
+  --v3r-sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -8px rgba(0, 0, 0, 0.55);
+}
+
+/* O cartão da casa: branco, sombra difusa, cantos de 16 px. */
+.v2-resultado .card,
+.v2-resultado .res-retorno,
+.v2-resultado .aviso-grave,
+.v2-resultado .v2-detalhes,
+.v2-resultado .v2-nota,
+.v2-resultado .res-proximo {
+  max-width: var(--v2-largura);
+  background: var(--surface); border: 1px solid var(--v3r-borda); border-radius: var(--radius-lg);
+  box-shadow: var(--v3r-sombra);
 }
 
 /* ── Números (01, 02...) ─────────────────────────────── */
@@ -17,18 +40,18 @@
   color: var(--ink-faint);
 }
 
-/* ── Cabeçalho ───────────────────────────────────────── */
-.v2-resultado .page-header { margin-bottom: 8px; }
+/* ── Cabeçalho (solto sobre o fundo; a faixa do cartão faz o fecho) ── */
+.v2-resultado .page-header { margin-bottom: 24px; }
+.v2-resultado .page-header .ornament { display: none; }
 .v2-resultado .res-topo-acoes { margin-top: 14px; }
 
-/* Cartões de estado (aberta, avaliando, erro): planos, sem sombra. */
-.v2-resultado .card { box-shadow: none; max-width: var(--v2-largura); }
+/* Cartões de estado (aberta, avaliando, erro) e a transcrição do legado. */
+.v2-resultado .card { padding: 24px var(--v3r-px); margin-bottom: var(--v3r-gap); }
 
 /* ── O retorno: o primeiro bloco, em letra de leitura ── */
 .v2-resultado .res-retorno {
-  max-width: var(--v2-largura);
-  margin: 0 0 8px; padding: 28px 0 8px;
-  background: none; border: 0; border-radius: 0; box-shadow: none;
+  margin: 0 0 var(--v3r-gap); padding: 28px var(--v3r-px) 22px;
+  border-top: 5px solid var(--brand);
 }
 .v2-resultado .res-retorno > h2 {
   margin: 0 0 20px; font-size: 26px; font-weight: 800; line-height: 1.25; color: var(--ink);
@@ -78,20 +101,19 @@
 
 /* ── Aviso do portfólio: atenção, não alarme ─────────── */
 .v2-resultado .aviso-grave {
-  max-width: var(--v2-largura); margin: 24px 0 0;
-  background: var(--warn-tint); border: 0; border-left: 3px solid var(--warn); border-radius: 0 var(--radius) var(--radius) 0;
-  padding: 16px 20px;
+  margin: 0 0 var(--v3r-gap); padding: 18px var(--v3r-px) 16px calc(var(--v3r-px) - 4px);
+  border-left: 5px solid var(--warn);
 }
 .v2-resultado .aviso-grave h3 { color: var(--warn); font-size: 15.5px; }
 .v2-resultado .aviso-grave ul { color: var(--ink); }
 
-/* ── O que sustenta o retorno: linhas recolhidas ─────── */
-.v2-detalhes { max-width: var(--v2-largura); margin: 40px 0 0; }
+/* ── O que sustenta o retorno: um cartão de linhas recolhidas ── */
+.v2-resultado .v2-detalhes { margin: 0 0 var(--v3r-gap); padding: 0 calc(var(--v3r-px) - 4px); }
 .v2-resultado .v2-detalhes .det-av {
   margin: 0; padding: 0;
-  background: none; border: 0; border-radius: 0; border-top: 1px solid var(--line);
+  background: none; border: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--line);
 }
-.v2-resultado .v2-detalhes .det-av:last-child { border-bottom: 1px solid var(--line); }
+.v2-resultado .v2-detalhes .det-av:first-child { border-top: 0; }
 .v2-resultado .det-av > summary {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px;
   list-style: none; cursor: pointer;
@@ -145,10 +167,10 @@
 .v2-resultado .mk.nao { background: transparent; border-color: var(--line-field); }
 .v2-resultado .res-mk-txt.nao { color: var(--ink-soft); }
 
-/* ── A nota: fecha a avaliação, em uma linha ─────────── */
-.v2-nota {
+/* ── A nota: fecha a avaliação, num cartão discreto ──── */
+.v2-resultado .v2-nota {
   display: grid; grid-template-columns: calc(210px + 4px) minmax(0, 1fr); column-gap: 20px;
-  max-width: var(--v2-largura); margin: 28px 0 0; padding: 0 0 4px;
+  margin: 0 0 var(--v3r-gap); padding: 20px var(--v3r-px) 20px calc(var(--v3r-px) - 4px);
 }
 .v2-nota > h2 {
   margin: 0; padding: 6px 0 0 4px;
@@ -176,10 +198,10 @@
 .v2-pb-rodando h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
 .v2-resultado .v2-nota .chamada-playbook p { color: var(--ink-soft); }
 
-/* ── Próximo passo: o único botão cheio da tela ──────── */
+/* ── Próximo passo: o único botão cheio, sob a faixa da marca ── */
 .v2-resultado .res-proximo {
-  max-width: var(--v2-largura); margin: 48px 0 0; padding: 26px 0 0;
-  background: none; border: 0; border-top: 2px solid var(--ink); border-radius: 0;
+  margin: 32px 0 0; padding: 24px var(--v3r-px) 26px;
+  border-top: 5px solid var(--brand);
 }
 .v2-resultado .res-proximo > h2 { font-size: 22px; margin-bottom: 10px; }
 .v2-resultado .res-foco { max-width: 60ch; }
@@ -189,9 +211,8 @@
 
 /* ── Rodapé de ações e "quem vê" ─────────────────────── */
 .v2-resultado .resultado-acoes {
-  max-width: var(--v2-largura); margin: 32px 0 40px; padding-top: 20px; border-top: 1px solid var(--line);
+  max-width: var(--v2-largura); margin: 28px 0 40px;
 }
-.v2-resultado .res-proximo + .resultado-acoes { border-top: 0; padding-top: 0; }
 .v2-resultado .res-rodape { max-width: var(--v2-largura); }
 
 /* ── Espera: passos numerados em linhas, sem pílulas ─── */
@@ -225,7 +246,7 @@
 
 /* ── Telas médias ────────────────────────────────────── */
 @media (max-width: 900px) {
-  .v2-nota { grid-template-columns: 1fr; row-gap: 6px; }
+  .v2-resultado .v2-nota { grid-template-columns: 1fr; row-gap: 6px; }
   .v2-nota > h2 { padding-top: 0; }
   .v2-nota > :not(h2):not(.v2-nota-corpo) { grid-column: 1; }
 }
@@ -240,7 +261,10 @@
 
 /* ── Celular ─────────────────────────────────────────── */
 @media (max-width: 640px) {
-  .v2-resultado { --v2-num: 2.5rem; }
+  .v2-resultado { --v2-num: 2.5rem; --v3r-px: 18px; --v3r-gap: 16px; }
+  /* A migalha com alvo de 44 px sem mexer no desenho da linha. */
+  .v2-resultado .eyebrow a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+  .v2-resultado .page-header { margin-bottom: 20px; }
   .v2-resultado .res-retorno { padding-top: 20px; }
   .v2-resultado .res-retorno > h2 { font-size: 22px; }
   .v2-resultado .sintese .md > h5 { font-size: 16px; }
@@ -249,7 +273,7 @@
   .v2-resultado .res-topo-acoes .btn,
   .v2-resultado .resultado-acoes .btn,
   .v2-resultado .v2-nota .chamada-playbook .btn { width: 100%; white-space: normal; }
-  .v2-resultado .res-proximo { margin-top: 36px; padding-top: 20px; }
+  .v2-resultado .res-proximo { margin-top: 24px; padding-top: 20px; padding-bottom: 20px; }
   .v2-resultado .res-proximo-acoes .btn { white-space: normal; }
   .v2-resultado .res-passos li { grid-template-columns: var(--v2-num) minmax(0, 1fr); }
   .v2-resultado .res-passo-st { grid-column: 2; text-align: left; }

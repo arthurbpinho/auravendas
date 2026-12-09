@@ -1,33 +1,48 @@
-/* Rodada visual v2 (08/12/2026): Preparação (/compradores/:id).
-   Lida como uma ficha: quem é o comprador, o caso em letra de leitura, e ao
-   lado o que vai ser avaliado junto com a escolha da avaliação. Fios finos no
-   lugar de cartões, numeração 01, 02... e um único botão cheio (Começar).
+/* Preparação (/compradores/:id). v2 (08/12/2026): lida como uma ficha, com o
+   caso em letra de leitura e, ao lado, o que vai ser avaliado junto com a
+   escolha da avaliação; um único botão cheio (Começar).
+   v3 (08/12/2026), pelo gosto do dono: os blocos voltam a ser cartões brancos
+   com sombra suave sobre o fundo tingido. O caso leva a faixa verde-escura no
+   alto; fios finos só dentro dos cartões, para separar linhas.
    Tudo com escopo em .v2-preparacao; só tokens de index.css. */
 
 .v2-preparacao {
   --v2p-lado: 300px;
   --v2p-leitura: 66ch;
+  --v3p-borda: rgba(6, 47, 46, 0.07);
+  --v3p-sombra: 0 1px 2px rgba(6, 47, 46, 0.05), 0 10px 28px -8px rgba(6, 47, 46, 0.14);
+  --v3p-raio: var(--radius-lg);
+  --v3p-pad: 26px 28px;
 }
+[data-theme="dark"] .v2-preparacao {
+  --v3p-borda: var(--line);
+  --v3p-sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -8px rgba(0, 0, 0, 0.55);
+}
+
+/* O cartão da casa: branco, sombra difusa, cantos de 16 px. */
+.v2-preparacao .v2p-cartao {
+  background: var(--surface); border: 1px solid var(--v3p-borda); border-radius: var(--v3p-raio);
+  box-shadow: var(--v3p-sombra);
+}
+/* Faixa da marca no alto (o cartão principal). */
+.v2-preparacao .v2p-faixa { border-top: 5px solid var(--brand); }
 
 /* ── Carregando e erro ───────────────────────────────── */
 .v2-preparacao .v2p-carregando {
-  display: flex; align-items: center; gap: 12px; margin: 8px 0 0; padding: 20px 0;
-  border-top: 1px solid var(--line); font-size: 16px; color: var(--ink-soft);
+  display: flex; align-items: center; gap: 12px; margin: 8px 0 0; padding: 22px 24px;
+  background: var(--surface); border: 1px solid var(--v3p-borda); border-radius: var(--v3p-raio);
+  box-shadow: var(--v3p-sombra); font-size: 16px; color: var(--ink-soft);
 }
 .v2-preparacao .v2p-carregando .spinner { width: 20px; height: 20px; border-width: 2px; }
 .v2-preparacao.v2p-estado .alert { margin-top: 8px; }
 
-/* ── Cabeçalho: quem é o comprador ──────────────────── */
-.v2-preparacao .v2p-cabeca { margin: 0 0 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+/* ── Cabeçalho: quem é o comprador (solto sobre o fundo) ── */
+.v2-preparacao .v2p-cabeca { margin: 0 0 24px; }
 .v2-preparacao .v2p-cabeca .eyebrow { margin-bottom: 18px; }
 .v2-preparacao .v2p-quem { display: flex; align-items: center; gap: 18px; }
-.v2-preparacao .comprador-avatar {
-  width: 56px; height: 56px; font-size: 19px; box-shadow: none;
-}
+.v2-preparacao .comprador-avatar { width: 56px; height: 56px; font-size: 19px; box-shadow: none; }
 .v2-preparacao .v2p-quem-texto { min-width: 0; }
-.v2-preparacao .v2p-funil {
-  margin: 0 0 2px; font-size: 14px; font-weight: 600; color: var(--ink-soft); line-height: 1.4;
-}
+.v2-preparacao .v2p-funil { margin: 0 0 2px; font-size: 14px; font-weight: 600; color: var(--ink-soft); line-height: 1.4; }
 .v2-preparacao .v2p-funil strong { font-weight: 800; color: var(--aura-ink); }
 .v2-preparacao .v2p-cabeca h2 {
   margin: 0; font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; color: var(--ink);
@@ -46,26 +61,31 @@
 
 /* ── Grade: o caso à esquerda, a avaliação à direita ── */
 .v2-preparacao .v2p-grade {
-  display: grid; grid-template-columns: minmax(0, 1fr) var(--v2p-lado); gap: 56px; align-items: start;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--v2p-lado); gap: 24px; align-items: start;
 }
-.v2-preparacao .v2p-principal { min-width: 0; }
+.v2-preparacao .v2p-principal { min-width: 0; display: grid; gap: 20px; }
 
-/* Mensagem que chegou: a bolha de conversa é o único fundo colorido. */
-.v2-preparacao .v2p-previa { margin: 0 0 32px; }
-.v2-preparacao .v2p-previa h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+/* Mensagem que chegou: cartão com fio ciano à esquerda; a bolha é a fala. */
+.v2-preparacao .v2p-previa {
+  margin: 0; padding: 20px 24px; border-left: 4px solid var(--aura);
+}
+.v2-preparacao .v2p-previa h3 {
+  margin: 0 0 10px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--aura-ink);
+}
 .v2-preparacao .v2p-bolha {
   display: inline-block; max-width: min(100%, 560px); padding: 12px 16px; border-radius: 4px 14px 14px 14px;
   background: var(--mint); color: var(--ink); font-size: 17px; line-height: 1.55; white-space: pre-wrap;
 }
 .v2-preparacao .v2p-previa p { margin: 10px 0 0; font-size: 14px; color: var(--ink-faint); }
 
-/* Abas como sublinhado sobre um fio, não como pílulas. */
+/* O caso: o cartão principal, com a faixa da marca; abas sublinhadas dentro. */
+.v2-preparacao .v2p-caso { min-width: 0; overflow: hidden; }
 .v2-preparacao .v2p-abas {
-  display: flex; flex-wrap: wrap; gap: 0 28px; border-bottom: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; gap: 0 28px; padding: 6px 28px 0; border-bottom: 1px solid var(--line);
 }
 .v2-preparacao .v2p-aba {
-  position: relative; display: inline-flex; align-items: center; min-height: var(--tap);
-  margin: 0 0 -1px; padding: 0; background: none; border: none; border-bottom: 2px solid transparent;
+  position: relative; display: inline-flex; align-items: center; min-height: 48px;
+  margin: 0 0 -1px; padding: 0; background: none; border: none; border-bottom: 3px solid transparent;
   font: inherit; font-size: 15px; font-weight: 700; color: var(--ink-soft); cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
 }
@@ -73,18 +93,18 @@
 .v2-preparacao .v2p-aba.ativa { color: var(--ink); border-bottom-color: var(--brand); }
 .v2-preparacao .v2p-aba:focus-visible { outline-offset: -2px; }
 
-/* O painel é texto de leitura, sem caixa. */
-.v2-preparacao .v2p-painel { padding: 24px 0 0; }
-.v2-preparacao .v2p-painel:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; border-radius: 2px; }
+.v2-preparacao .v2p-painel { padding: 26px 28px 30px; }
+.v2-preparacao .v2p-painel:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: 0 0 var(--v3p-raio) var(--v3p-raio); }
 .v2-preparacao .v2p-painel .md { max-width: var(--v2p-leitura); font-size: 17px; line-height: 1.65; }
 .v2-preparacao .v2p-painel-ficha .md { font-size: 19px; line-height: 1.6; color: var(--ink); }
 .v2-preparacao .v2p-painel .md h5 { color: var(--ink); font-size: 15px; letter-spacing: 0.02em; }
 .v2-preparacao .v2p-nota {
-  max-width: var(--v2p-leitura); margin: 0 0 20px; padding: 0 0 14px; border-bottom: 1px solid var(--line);
+  max-width: var(--v2p-leitura); margin: 0 0 20px; padding: 12px 16px; border-radius: var(--radius);
+  background: var(--surface-2); border: 1px solid var(--line);
   font-size: 15px; line-height: 1.55; color: var(--ink-soft);
 }
 
-/* Critérios em detalhe: nome e definição em linhas com fio. */
+/* Critérios em detalhe: nome e definição em linhas com fio (dentro do cartão). */
 .v2-preparacao .v2p-definicoes { list-style: none; margin: 0 0 20px; padding: 0; border-bottom: 1px solid var(--line); }
 .v2-preparacao .v2p-definicoes li {
   display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 4px 20px;
@@ -93,39 +113,43 @@
 .v2-preparacao .v2p-definicoes strong { font-weight: 800; color: var(--ink); }
 .v2-preparacao .v2p-definicoes span { color: var(--ink-soft); }
 
-/* ── Lado: o que vai ser avaliado ───────────────────── */
-.v2-preparacao .v2p-lado { padding-top: 16px; border-top: 2px solid var(--ink); }
+/* ── Lado: o que vai ser avaliado, num cartão ───────── */
+.v2-preparacao .v2p-lado { padding: 22px 22px 14px; }
 /* Preso ao rolar só quando cabe inteiro acima da barra de começar. */
 @media (min-width: 1101px) and (min-height: 900px) {
   .v2-preparacao .v2p-lado { position: sticky; top: 24px; }
 }
 .v2-preparacao .v2p-lado h3 { margin: 0 0 14px; font-size: 17px; font-weight: 800; line-height: 1.3; color: var(--ink); }
 .v2-preparacao .v2p-lado h4 {
-  margin: 20px 0 6px; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+  margin: 20px 0 6px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--aura-ink);
 }
 
 .v2-preparacao .v2p-modo { display: grid; gap: 6px; margin: 0 0 12px; }
 .v2-preparacao .v2p-modo > span { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
 .v2-preparacao .v2p-seg {
-  display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden;
+  display: grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius);
 }
 .v2-preparacao .v2p-seg button {
-  min-height: var(--tap); padding: 6px 10px; border: none; background: var(--surface);
+  min-height: var(--tap); padding: 6px 10px; border: none; border-radius: calc(var(--radius) - 3px); background: transparent;
   font: inherit; font-size: 14.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
 }
-.v2-preparacao .v2p-seg button + button { border-left: 1px solid var(--line-strong); }
-.v2-preparacao .v2p-seg button:hover:not(:disabled):not(.on) { color: var(--ink); background: var(--surface-2); }
-.v2-preparacao .v2p-seg button.on { background: var(--brand); color: var(--on-brand); }
+.v2-preparacao .v2p-seg button:hover:not(:disabled):not(.on) { color: var(--ink); }
+/* A opção marcada é um cartãozinho branco com sombra, não um botão cheio
+   (o único botão cheio da página é o Começar). */
+.v2-preparacao .v2p-seg button.on {
+  background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(6, 47, 46, 0.14), inset 0 -2px 0 var(--brand);
+}
+[data-theme="dark"] .v2-preparacao .v2p-seg button.on { background: var(--mint-2); box-shadow: inset 0 -2px 0 var(--brand); }
 .v2-preparacao .v2p-seg button:disabled { opacity: 0.5; cursor: not-allowed; }
-.v2-preparacao .v2p-seg button:focus-visible { outline-offset: -4px; outline-color: var(--focus); }
-.v2-preparacao .v2p-seg button.on:focus-visible { outline-color: var(--on-brand); }
+.v2-preparacao .v2p-seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 .v2-preparacao .v2p-lado-sub { margin: 0 0 10px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
 
 .v2-preparacao .v2p-criterios { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
 .v2-preparacao .v2p-criterios li {
-  display: flex; align-items: baseline; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line);
+  display: flex; align-items: baseline; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line);
   font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--ink);
 }
 .v2-preparacao .v2p-num {
@@ -143,43 +167,46 @@
 .v2-preparacao .v2p-link:disabled { opacity: 0.5; cursor: not-allowed; }
 [data-theme="dark"] .v2-preparacao .v2p-link { color: var(--aura-ink); }
 
-/* ── Antes de começar ───────────────────────────────── */
+/* ── Antes de começar: cartão de duas colunas ───────── */
 .v2-preparacao .v2p-antes {
-  display: grid; grid-template-columns: minmax(0, 1fr) var(--v2p-lado); gap: 12px 56px;
-  margin: 48px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 12px 40px;
+  margin: 24px 0 0; padding: var(--v3p-pad);
 }
-.v2-preparacao .v2p-antes h3 {
-  grid-column: 1 / -1; margin: 0; font-size: 17px; font-weight: 800; color: var(--ink);
-}
+.v2-preparacao .v2p-antes h3 { grid-column: 1 / -1; margin: 0; font-size: 17px; font-weight: 800; color: var(--ink); }
 .v2-preparacao .v2p-antes-texto { margin: 0; max-width: var(--v2p-leitura); font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
+.v2-preparacao .v2p-exemplo { padding-left: 24px; border-left: 1px solid var(--line); }
 .v2-preparacao .v2p-exemplo p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
 .v2-preparacao .v2p-exemplo .v2p-link { margin-top: 2px; }
 
-/* ── Barra de começar: presa ao pé, fio em cima, sem sombra ── */
+/* ── Barra de começar: cartão preso ao pé, com sombra ── */
 .v2-preparacao .prep-barra.v2p-barra {
-  margin: 32px 0 24px; padding: 14px 0; padding-bottom: max(14px, env(safe-area-inset-bottom));
-  border: none; border-top: 1px solid var(--line-strong); border-radius: 0; box-shadow: none;
-  background: var(--bg); gap: 10px 32px;
+  margin: 24px 0 24px; padding: 16px 20px 16px 24px; padding-bottom: max(16px, env(safe-area-inset-bottom));
+  background: var(--surface); border: 1px solid var(--v3p-borda); border-radius: var(--v3p-raio);
+  box-shadow: 0 -2px 6px rgba(6, 47, 46, 0.04), 0 12px 32px -6px rgba(6, 47, 46, 0.2); gap: 10px 32px;
 }
+[data-theme="dark"] .v2-preparacao .prep-barra.v2p-barra { box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.6); }
 .v2-preparacao .v2p-barra-regras { flex: 1 1 320px; margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
 .v2-preparacao .v2p-barra-aviso { flex: 1 1 100%; margin: 0; font-size: 15px; font-weight: 700; color: var(--warn); }
 .v2-preparacao .v2p-barra .alert { flex: 1 1 100%; margin: 0; }
-.v2-preparacao .v2p-comecar { min-height: 48px; padding-left: 32px; padding-right: 32px; }
+.v2-preparacao .v2p-comecar { min-height: 48px; padding-left: 36px; padding-right: 36px; }
 
 /* ── Telas médias: a avaliação desce para baixo do caso ── */
 @media (max-width: 1100px) {
-  .v2-preparacao .v2p-grade { grid-template-columns: 1fr; gap: 40px; }
-  .v2-preparacao .v2p-lado { max-width: 640px; }
+  .v2-preparacao .v2p-grade { grid-template-columns: 1fr; gap: 20px; }
   .v2-preparacao .v2p-criterios { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; border-bottom: none; }
   .v2-preparacao .v2p-criterios li { border-bottom: none; }
   .v2-preparacao .v2p-criterios li:nth-last-child(-n + 2) { border-bottom: 1px solid var(--line); }
-  .v2-preparacao .v2p-antes { grid-template-columns: 1fr; }
   .v2-preparacao .v2p-definicoes li { grid-template-columns: 1fr; }
+}
+@media (max-width: 800px) {
+  .v2-preparacao .v2p-antes { grid-template-columns: 1fr; }
+  .v2-preparacao .v2p-exemplo { padding: 14px 0 0; border-left: none; border-top: 1px solid var(--line); }
 }
 
 /* ── Celular ─────────────────────────────────────────── */
 @media (max-width: 640px) {
-  .v2-preparacao .v2p-cabeca { margin-bottom: 24px; padding-bottom: 16px; }
+  .v2-preparacao { --v3p-pad: 20px 18px; }
+  .v2-preparacao .v2p-cabeca { margin-bottom: 20px; }
   .v2-preparacao .v2p-cabeca .eyebrow { margin-bottom: 14px; }
   /* "Simular" com alvo de 44 px sem mexer no desenho da linha. */
   .v2-preparacao .eyebrow a { display: inline-block; padding: 14px 0; margin: -14px 0; }
@@ -189,17 +216,27 @@
   .v2-preparacao .v2p-meta { flex-direction: column; align-items: flex-start; gap: 4px; padding-left: 58px; margin-top: 10px; }
   .v2-preparacao .v2p-sep { display: none; }
 
-  .v2-preparacao .v2p-abas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .v2-preparacao .v2p-principal { gap: 16px; }
+  .v2-preparacao .v2p-previa { padding: 16px 18px; }
+  .v2-preparacao .v2p-abas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; padding: 4px 18px 0; }
   .v2-preparacao .v2p-aba { font-size: 15px; line-height: 1.25; padding: 6px 0; }
+  .v2-preparacao .v2p-painel { padding: 20px 18px 24px; }
   .v2-preparacao .v2p-painel-ficha .md { font-size: 18px; }
   .v2-preparacao .v2p-painel .md { font-size: 17px; }
   .v2-preparacao .v2p-bolha { font-size: 16px; }
+  .v2-preparacao .v2p-lado { padding: 20px 18px 12px; }
 
   .v2-preparacao .v2p-criterios { grid-template-columns: 1fr; }
   .v2-preparacao .v2p-criterios li:nth-last-child(2) { border-bottom: none; }
-  .v2-preparacao .v2p-antes { margin-top: 36px; }
+  .v2-preparacao .v2p-antes { margin-top: 16px; }
 
-  .v2-preparacao .prep-barra.v2p-barra { margin: 24px -16px 16px; padding: 12px 16px; }
+  /* No celular a barra ocupa a largura toda, com sombra para cima. */
+  .v2-preparacao .prep-barra.v2p-barra {
+    margin: 20px -16px 16px; padding: 12px 16px; padding-bottom: max(12px, env(safe-area-inset-bottom));
+    border-radius: var(--v3p-raio) var(--v3p-raio) 0 0; border-bottom: none;
+    box-shadow: 0 -8px 24px -6px rgba(6, 47, 46, 0.18);
+  }
+  [data-theme="dark"] .v2-preparacao .prep-barra.v2p-barra { box-shadow: 0 -8px 24px -6px rgba(0, 0, 0, 0.6); }
   .v2-preparacao .v2p-barra-regras { flex-basis: 100%; font-size: 14px; }
   .v2-preparacao .v2p-comecar { width: 100%; white-space: normal; }
 }
