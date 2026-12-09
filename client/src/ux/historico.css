@@ -77,24 +77,3 @@
   .hist-grupo { padding: 16px; }
 }
 
-/* ---------- Como funciona ---------- */
-.cf-comecar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
-  margin: 24px 0 28px;
-}
-.cf-link-exemplo { font-size: 15px; font-weight: 700; color: var(--brand); min-height: 44px; display: inline-flex; align-items: center; }
-.cf-link-exemplo:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: var(--radius-sm); }
-.como-funciona .cj-passos p { font-size: 15px; }
-.como-funciona .cj-demo { scroll-margin-top: 16px; }
-
-.cf-criterios { margin: 28px 0 0; }
-.cf-criterios > summary {
-  display: flex; align-items: baseline; gap: 12px; cursor: pointer; list-style: none;
-  min-height: 44px; padding: 10px 0; font-size: 19px; font-weight: 800; color: var(--ink);
-}
-.cf-criterios > summary::-webkit-details-marker { display: none; }
-.cf-criterios > summary::before { content: "▸"; color: var(--brand); font-size: 16px; }
-.cf-criterios[open] > summary::before { content: "▾"; }
-.cf-criterios > summary small { font-size: 14px; font-weight: 400; color: var(--ink-soft); }
-.cf-criterios > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: var(--radius-sm); }
-.cf-criterios[open] > summary { margin-bottom: 10px; }
