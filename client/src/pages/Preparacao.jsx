@@ -4,6 +4,7 @@ import { api } from '../api';
 import Markdown from '../components/Markdown';
 import { lerCfg, gravarCfg, ICONE_CANAL, iniciais, Fala } from '../treino';
 import '../ux/preparo_material.css';
+import '../ux/v2_preparacao.css';
 
 // Setas, Home e End movem a escolha num grupo (abas e opções).
 function proximoPorTecla(tecla, atual, total) {
@@ -15,8 +16,8 @@ function proximoPorTecla(tecla, atual, total) {
 }
 
 // Antes da conversa: a ficha do caso (o que o vendedor sabe), o portfólio, o
-// playbook e como a conversa vai ser avaliada. Os critérios ficam sempre à
-// vista e o botão de começar fica preso ao pé da tela.
+// playbook e como a conversa vai ser avaliada. Os critérios e a escolha da
+// avaliação ficam juntos ao lado; o botão de começar fica preso ao pé da tela.
 export default function Preparacao() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -50,9 +51,23 @@ export default function Preparacao() {
   // A mesma conversa de exemplo do "Como funciona", neste comprador.
   const verExemplar = () => abrir({ modo: 'avatar', perfil: 'exemplar', modoAval: 'geral', demo: true });
 
-  if (error && !comprador) return <div className="alert error">{error}</div>;
+  // Carregando e erro mantêm o caminho de volta (Simular) no mesmo lugar da página pronta.
+  const migalha = <div className="eyebrow"><Link to="/simulacoes">Simular</Link> · Preparação</div>;
+  if (error && !comprador) {
+    return (
+      <div className="v2-preparacao v2p-estado">
+        {migalha}
+        <div className="alert error" role="alert">{error}</div>
+      </div>
+    );
+  }
   if (!comprador || !mat) {
-    return <div className="card carregando" role="status"><span className="spinner" aria-hidden="true" /> Carregando a preparação…</div>;
+    return (
+      <div className="v2-preparacao v2p-estado">
+        {migalha}
+        <p className="v2p-carregando" role="status"><span className="spinner" aria-hidden="true" /> Carregando a preparação…</p>
+      </div>
+    );
   }
 
   const pb = cfg.modoAval === 'playbook';
@@ -92,38 +107,41 @@ export default function Preparacao() {
     modosRef.current[j]?.focus();
   }
 
+  // Ordem da página: quem é o comprador → o caso (e o material de consulta) →
+  // o que vai ser avaliado, com a escolha da avaliação → como a conversa anda →
+  // começar. A barra de começar fica presa ao pé da tela enquanto se lê.
   return (
-    <div className="prep-pagina">
-      <div className="page-header">
-        <div className="eyebrow"><Link to="/simulacoes">Simular</Link> · Preparação</div>
-        <div className="prep-titulo">
-          <span className="comprador-avatar grande" aria-hidden="true">{iniciais(comprador)}</span>
-          <div>
-            <p className="funil-rotulo"><strong>{comprador.tipoRotulo}</strong> <span>· {comprador.situacao}</span></p>
+    <div className="prep-pagina v2-preparacao">
+      <header className="v2p-cabeca">
+        {migalha}
+        <div className="v2p-quem">
+          <span className="comprador-avatar" aria-hidden="true">{iniciais(comprador)}</span>
+          <div className="v2p-quem-texto">
+            <p className="v2p-funil"><strong>{comprador.tipoRotulo}</strong> · {comprador.situacao}</p>
             <h2>{comprador.nome}</h2>
-            <p style={{ margin: 0 }}>{comprador.empresa}</p>
-            <div className="comprador-tags">
-              <span className="tag-pill tag-canal">{ICONE_CANAL[comprador.canal]} {comprador.canalNome}, {comprador.duracao}</span>
-              <span className="tag-pill">Dificuldade: {comprador.dificuldade}</span>
-            </div>
+            <p className="v2p-empresa">{comprador.empresa}</p>
           </div>
         </div>
-        <div className="ornament" />
-      </div>
+        <p className="v2p-meta">
+          <span className="v2p-canal">{ICONE_CANAL[comprador.canal]} {comprador.canalNome}, {comprador.duracao}</span>
+          <span className="v2p-sep" aria-hidden="true" />
+          <span>Dificuldade: <strong>{comprador.dificuldade}</strong></span>
+        </p>
+      </header>
 
-      {previa && (
-        <section className="prep-previa" aria-labelledby="prep-previa-titulo">
-          <h3 id="prep-previa-titulo">
-            Mensagem que chegou {previa.dia}{previa.hora ? `, às ${previa.hora}` : ''}
-          </h3>
-          <div className="prep-previa-bolha"><Fala texto={previa.texto} /></div>
-          <p>A conversa começa a partir daqui.</p>
-        </section>
-      )}
+      <div className="v2p-grade">
+        <div className="v2p-principal">
+          {previa && (
+            <section className="v2p-previa" aria-labelledby="prep-previa-titulo">
+              <h3 id="prep-previa-titulo">
+                Mensagem que chegou {previa.dia}{previa.hora ? `, às ${previa.hora}` : ''}
+              </h3>
+              <div className="v2p-bolha"><Fala texto={previa.texto} /></div>
+              <p>A conversa começa a partir daqui.</p>
+            </section>
+          )}
 
-      <div className="prep-grade">
-        <div className="prep-principal">
-          <div className="prep-abas" role="tablist" aria-label="Material de preparo">
+          <div className="v2p-abas" role="tablist" aria-label="Material de preparo">
             {abas.map(([k, rotulo], i) => (
               <button
                 key={k}
@@ -134,7 +152,7 @@ export default function Preparacao() {
                 aria-selected={aba === k}
                 aria-controls="prep-painel"
                 tabIndex={aba === k ? 0 : -1}
-                className={`prep-aba ${aba === k ? 'ativa' : ''}`}
+                className={`v2p-aba ${aba === k ? 'ativa' : ''}`}
                 onClick={() => setAba(k)}
                 onKeyDown={(e) => teclaAbas(e, i)}
               >
@@ -143,12 +161,18 @@ export default function Preparacao() {
             ))}
           </div>
 
-          <div className="card prep-conteudo" role="tabpanel" id="prep-painel" aria-labelledby={`prep-aba-${aba}`} tabIndex={0}>
+          <div
+            className={`v2p-painel ${aba === 'ficha' ? 'v2p-painel-ficha' : ''}`}
+            role="tabpanel"
+            id="prep-painel"
+            aria-labelledby={`prep-aba-${aba}`}
+            tabIndex={0}
+          >
             {aba === 'ficha' && <Markdown text={comprador.ficha} />}
             {aba === 'portfolio' && <Markdown text={mat.portfolio} />}
             {aba === 'playbook' && (
               <>
-                {!pb && <p className="dica-geral">Na avaliação geral ninguém espera que você conheça o playbook. Ele está aqui para consulta.</p>}
+                {!pb && <p className="v2p-nota">Na avaliação geral ninguém espera que você conheça o playbook. Ele está aqui para consulta.</p>}
                 <Markdown text={mat.playbook} />
               </>
             )}
@@ -160,16 +184,16 @@ export default function Preparacao() {
                     : 'Avaliação geral: oito critérios de venda, cada um de 0 a 10, avaliados pelo que funciona numa venda, do seu jeito. A nota é a média, de 0 a 100.'}
                 </p>
                 <h5>Os critérios</h5>
-                <ol className="criterios-lista">
+                <ol className="v2p-definicoes">
                   {mat.criterios.map((c) => (
-                    <li key={c.id}><strong className="criterio-nome">{c.nome}:</strong> {c.definicao}</li>
+                    <li key={c.id}><strong>{c.nome}</strong> <span>{c.definicao}</span></li>
                   ))}
                 </ol>
                 {pb && (
                   <>
                     <h5>As etapas do playbook nesta conversa</h5>
-                    <ul className="etapas-lembrete">
-                      {etapas.map((e) => <li key={e.id}><b>{e.nome}</b> {e.lembrete}</li>)}
+                    <ul className="v2p-definicoes v2p-definicoes-etapas">
+                      {etapas.map((e) => <li key={e.id}><strong>{e.nome}</strong> <span>{e.lembrete}</span></li>)}
                     </ul>
                   </>
                 )}
@@ -178,77 +202,81 @@ export default function Preparacao() {
           </div>
         </div>
 
-        <aside className="prep-lado" aria-labelledby="prep-criterios-titulo">
+        <aside className="v2p-lado" aria-labelledby="prep-criterios-titulo">
           <h3 id="prep-criterios-titulo">O que vai ser avaliado</h3>
-          <p className="prep-lado-sub">
+          <div className="v2p-modo">
+            <span id="prep-modo-rotulo">Avaliação</span>
+            <div className="v2p-seg" role="radiogroup" aria-labelledby="prep-modo-rotulo">
+              {modos.map((m, i) => {
+                const on = cfg.modoAval === m.k;
+                return (
+                  <button
+                    key={m.k}
+                    ref={(el) => { modosRef.current[i] = el; }}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    tabIndex={m.k === modoComTab ? 0 : -1}
+                    className={on ? 'on' : ''}
+                    disabled={!m.pode}
+                    onClick={() => escolherModo(m.k)}
+                    onKeyDown={(e) => teclaModos(e, i)}
+                  >
+                    {m.rotulo}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <p className="v2p-lado-sub">
             {pb ? 'Oito critérios (30% da nota) e as etapas do playbook (70%).' : 'Oito critérios de venda, cada um de 0 a 10.'}
           </p>
-          <ol className="prep-criterios">
-            {mat.criterios.map((c) => <li key={c.id}>{c.nome}</li>)}
+          <ol className="v2p-criterios">
+            {mat.criterios.map((c, i) => (
+              <li key={c.id}><span className="v2p-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{c.nome}</li>
+            ))}
           </ol>
           {pb && etapas.length > 0 && (
             <>
               <h4>Etapas do playbook</h4>
-              <ul className="prep-criterios prep-etapas">
-                {etapas.map((e) => <li key={e.id}>{e.nome}</li>)}
-              </ul>
+              <ol className="v2p-criterios v2p-etapas">
+                {etapas.map((e, i) => (
+                  <li key={e.id}><span className="v2p-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{e.nome}</li>
+                ))}
+              </ol>
             </>
           )}
-          <button type="button" className="prep-lado-link" onClick={() => { setAba('avaliacao'); abasRef.current[3]?.focus(); }}>
+          <button type="button" className="v2p-link" onClick={() => { setAba('avaliacao'); abasRef.current[3]?.focus(); }}>
             Ver a definição de cada critério
           </button>
         </aside>
       </div>
 
-      <section className="prep-antes" aria-labelledby="prep-antes-titulo">
-        <h3 id="prep-antes-titulo" className="sr-titulo">Antes de começar</h3>
-        <div className="prep-modo">
-          <span id="prep-modo-rotulo">Avaliação:</span>
-          <div className="seg" role="radiogroup" aria-labelledby="prep-modo-rotulo">
-            {modos.map((m, i) => {
-              const on = cfg.modoAval === m.k;
-              return (
-                <button
-                  key={m.k}
-                  ref={(el) => { modosRef.current[i] = el; }}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  tabIndex={m.k === modoComTab ? 0 : -1}
-                  className={on ? 'on' : ''}
-                  disabled={!m.pode}
-                  onClick={() => escolherModo(m.k)}
-                  onKeyDown={(e) => teclaModos(e, i)}
-                >
-                  {m.rotulo}
-                </button>
-              );
-            })}
-          </div>
-          <p>
-            {comprador.inicio || 'Quem começa é você.'} A conversa termina quando o comprador encerra ou quando você
-            clica em "Encerrar e avaliar", que fica disponível a partir da segunda troca.
-          </p>
-        </div>
+      <section className="v2p-antes" aria-labelledby="prep-antes-titulo">
+        <h3 id="prep-antes-titulo">Antes de começar</h3>
+        <p className="v2p-antes-texto">
+          {comprador.inicio || 'Quem começa é você.'} A conversa termina quando o comprador encerra ou quando você
+          clica em "Encerrar e avaliar", que fica disponível a partir da segunda troca.
+        </p>
         {mat.prontos.avatar && (
-          <div className="prep-exemplo">
+          <div className="v2p-exemplo">
             <p>Quer ver antes como uma boa conversa com {comprador.curto || comprador.nome} pode ir?</p>
-            <button type="button" className="btn prep-exemplo-btn" onClick={verExemplar} disabled={iniciando}>
+            <button type="button" className="v2p-link" onClick={verExemplar} disabled={iniciando}>
               Ver o vendedor-IA exemplar neste caso
             </button>
           </div>
         )}
       </section>
 
-      <div className="prep-barra">
-        <p className="prep-barra-regras">
+      <div className="prep-barra v2p-barra">
+        <p className="v2p-barra-regras">
           Comprador simulado por IA · você digita o que diria · até {comprador.maxTrocas} trocas · seu gestor vê a conversa e a nota
         </p>
         {!mat.prontos.conversa && (
-          <p className="prep-barra-aviso">A conversa ainda não pode começar: o gestor precisa concluir a configuração do treino.</p>
+          <p className="v2p-barra-aviso">A conversa ainda não pode começar: o gestor precisa concluir a configuração do treino.</p>
         )}
         {error && <div className="alert error" role="alert">{error}</div>}
-        <button className="btn btn-primary btn-lg prep-comecar" onClick={iniciar} disabled={iniciando || !mat.prontos.conversa}>
+        <button className="btn btn-primary btn-lg v2p-comecar" onClick={iniciar} disabled={iniciando || !mat.prontos.conversa}>
           {iniciando ? 'Abrindo…' : 'Começar a conversa'}
         </button>
       </div>
