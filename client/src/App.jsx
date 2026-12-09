@@ -18,6 +18,7 @@ import ThemeToggle from './components/ThemeToggle';
 import { api, getToken, getSavedUser, clearAuth, onSessionExpired } from './api';
 import { ICONS } from './icons';
 import './ux/navegacao.css';
+import './ux/v2_moldura.css';
 
 const MARCA = 'Aura Simulações';
 
@@ -97,6 +98,12 @@ export default function App() {
     return () => document.removeEventListener('keydown', tecla);
   }, [mobileNavOpen]);
 
+  // Fechar a gaveta pelo botão de dentro dela: o foco volta ao "Menu".
+  function fecharGaveta() {
+    setMobileNavOpen(false);
+    hamburgerRef.current?.focus();
+  }
+
   function sair() {
     clearAuth();
     setUser(null);
@@ -104,7 +111,12 @@ export default function App() {
   }
 
   if (checking) {
-    return <div className="nav-carregando" role="status" style={{ padding: 60 }}><span className="spinner" aria-hidden="true" /> <span>Carregando…</span></div>;
+    return (
+      <div className="nav-carregando v2m-carregando" role="status">
+        <span className="v2m-carregando-marca">{MARCA}</span>
+        <span className="v2m-carregando-linha"><span className="spinner" aria-hidden="true" /> <span>Carregando…</span></span>
+      </div>
+    );
   }
 
   if (!user) {
@@ -140,9 +152,13 @@ export default function App() {
   const comBarraInferior = !isActive('/conversa');
 
   return (
-    <div className={`app-layout${comBarraInferior ? ' com-barra-inferior' : ''}`}>
+    <div className={`app-layout v2-moldura${comBarraInferior ? ' com-barra-inferior' : ''}`}>
       <a href="#conteudo" className="nav-pular">Pular para o conteúdo</a>
       <header className="app-topbar">
+        <div className="mobile-topbar-logo">
+          <img src="/brand/aura-saude-negativo.png" alt="" />
+          <span>{MARCA}</span>
+        </div>
         <button
           ref={hamburgerRef}
           className="hamburger-btn"
@@ -152,15 +168,12 @@ export default function App() {
           aria-controls="menu-lateral"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
           </svg>
+          <span>Menu</span>
         </button>
-        <div className="mobile-topbar-logo">
-          <img src="/brand/aura-saude-negativo.png" alt="" />
-          <span>{MARCA}</span>
-        </div>
       </header>
 
       <div
@@ -170,6 +183,13 @@ export default function App() {
       />
 
       <aside id="menu-lateral" ref={sidebarRef} className={`sidebar ${mobileNavOpen ? 'open' : ''}`}>
+        <button type="button" className="v2m-fechar" onClick={fecharGaveta} aria-label="Fechar menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+          <span>Fechar</span>
+        </button>
         <div className="sidebar-logo">
           <img src="/brand/aura-saude-negativo.png" alt="Aura Saúde" />
           <div className="marca-nome">
@@ -194,15 +214,21 @@ export default function App() {
           )}
         </nav>
 
-        <div className="sidebar-user">
-          <div className="profile-mini">
-            <div className="profile-mini-info">
-              <div className="profile-mini-name">{user.name}</div>
-              <div className="profile-mini-role">{isAdmin ? 'Gestor' : 'Vendedor'}</div>
-            </div>
+        {/* Conta: quem está dentro e, abaixo, as duas ações da sessão em linhas
+            do mesmo desenho dos itens do menu. */}
+        <div className="v2m-conta">
+          <div className="v2m-quem">
+            <span className="v2m-nome">{user.name}</span>
+            <span className="v2m-papel">{isAdmin ? 'Gestor' : 'Vendedor'}</span>
           </div>
-          <ThemeToggle />
-          <button className="btn btn-ghost btn-sm nav-sair" onClick={sair}>
+          {/* A linha toda aciona o botão do tema; o rótulo visível repete o nome
+              acessível do botão ("Modo escuro"), e a chave mostra o estado. */}
+          <div className="v2m-tema">
+            <ThemeToggle />
+            <span className="v2m-tema-rotulo" aria-hidden="true">Modo escuro</span>
+            <span className="v2m-chave" aria-hidden="true" />
+          </div>
+          <button type="button" className="v2m-sair" onClick={sair}>
             {ICONS.exit}<span>Sair</span>
           </button>
         </div>
