@@ -1,0 +1,285 @@
+/* Gestão (/admin/contas, /admin/prompts, /admin/documentacao), rodada visual v2.
+   Lidas como um livro-caixa: seções com fios finos, listas em linhas em vez de
+   caixas, números finos na cor da marca e cor só onde há sinal (o que falta,
+   o que é perigoso). Tudo sob .v2-gestao e só com os tokens de index.css,
+   então os temas claro e escuro vêm juntos. */
+
+.v2-gestao {
+  --g-largura: 1040px;   /* largura máxima das seções de lista */
+  --g-num: 3rem;         /* coluna do número */
+}
+
+/* ── Seções ──────────────────────────────────────────── */
+.v2-gestao .g-secao {
+  max-width: var(--g-largura);
+  margin: 44px 0 0; padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+}
+.v2-gestao .page-header + .g-secao,
+.v2-gestao .alert + .g-secao { margin-top: 0; padding-top: 4px; border-top: none; }
+.v2-gestao .g-pacote { border-top: 2px solid var(--ink); }
+.v2-gestao .g-secao-topo {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.v2-gestao .g-secao-topo-solto { justify-content: flex-start; margin-bottom: 0; }
+.v2-gestao .g-secao h3,
+.v2-gestao .g-estado h3 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.3; }
+.v2-gestao .g-conta {
+  font-size: 14px; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.v2-gestao .g-conta.falta { color: var(--danger); }
+.v2-gestao .g-vazio {
+  margin: 0; padding: 16px 0; font-size: 15px; color: var(--ink-soft);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.v2-gestao .g-oculto {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.v2-gestao > .carregando-linha { padding: 12px 0; }
+
+/* Bloco de ação: texto à esquerda, um botão à direita. */
+.v2-gestao .g-bloco {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap;
+}
+.v2-gestao .g-bloco-texto { flex: 1; min-width: 260px; max-width: 64ch; }
+.v2-gestao .g-bloco-texto h3 { margin-bottom: 8px; }
+.v2-gestao .g-lead { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink); }
+.v2-gestao .g-bloco + .g-tabela,
+.v2-gestao .g-bloco + .g-vazio { margin-top: 22px; }
+
+.v2-gestao .g-formato { margin-top: 8px; }
+.v2-gestao .g-formato > summary {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer;
+  font-size: 14px; font-weight: 700; color: var(--brand);
+}
+[data-theme="dark"] .v2-gestao .g-formato > summary { color: var(--aura-ink); }
+.v2-gestao .g-formato > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.v2-gestao .g-formato .prompts-ajuda { margin-top: 2px; }
+
+/* ── Tabelas em linhas ───────────────────────────────── */
+.v2-gestao .g-tabela { width: 100%; border-collapse: collapse; font-size: 15px; }
+.v2-gestao .g-tabela th {
+  padding: 0 16px 10px 0; text-align: left; white-space: nowrap;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-faint); border-bottom: 1px solid var(--line-strong);
+}
+.v2-gestao .g-tabela td {
+  padding: 14px 16px 14px 0; vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+}
+.v2-gestao .g-tabela tbody tr { transition: background 0.15s; }
+.v2-gestao .g-tabela tbody tr:hover { background: var(--surface-2); }
+.v2-gestao .g-tabela .g-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v2-gestao .g-quem b { display: block; font-size: 15px; font-weight: 800; color: var(--ink); }
+.v2-gestao .g-usuario { display: block; font-size: 13.5px; color: var(--ink-soft); margin-top: 1px; }
+.v2-gestao .g-usuario code { padding: 0; background: none; color: inherit; font-size: 12.5px; }
+.v2-gestao .g-papel { color: var(--ink-soft); }
+.v2-gestao .g-papel.gestor { color: var(--aura-ink); font-weight: 700; }
+.v2-gestao .g-data { font-size: 14px; color: var(--ink-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v2-gestao .g-situacao, .v2-gestao .g-canal { font-size: 14px; color: var(--ink-soft); }
+.v2-gestao .g-arquivo .prompt-enviado { margin: 0; font-size: 12.5px; }
+.v2-gestao .g-acoes { padding-right: 0; text-align: right; white-space: nowrap; }
+.v2-gestao .g-acoes .btn + .btn { margin-left: 8px; }
+.v2-gestao .g-acoes-linha { display: inline-grid; grid-template-columns: auto 5.5rem; gap: 8px; align-items: center; }
+.v2-gestao .g-acoes-linha .btn + .btn { margin-left: 0; }
+.v2-gestao .prompts-ajuda code { white-space: nowrap; }
+
+/* Excluir: discreto até o ponteiro chegar; aí mostra o perigo. */
+.v2-gestao .g-excluir { background: transparent; border-color: transparent; color: var(--ink-soft); }
+.v2-gestao .g-excluir:hover:not(:disabled) { color: var(--danger); border-color: var(--danger-line); background: var(--danger-tint); }
+
+/* ── Contas: formulário ──────────────────────────────── */
+.v2-gestao .g-form {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 14px 16px; align-items: start;
+}
+.v2-gestao .g-form .form-group { margin: 0; min-width: 0; }
+.v2-gestao .g-form-acao { padding-top: calc(14px * 1.55 + 6px); } /* a altura do rótulo */
+.v2-gestao .g-dica { display: block; margin-top: 6px; font-size: 13px; color: var(--ink-faint); }
+
+/* ── Prompts: o que já funciona ──────────────────────── */
+.v2-gestao .g-estado { max-width: var(--g-largura); }
+.v2-gestao .g-estado-topo {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.v2-gestao .g-funcoes {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0;
+  border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
+}
+.v2-gestao .g-funcoes > div { padding: 14px 16px 16px; border-left: 1px solid var(--line); min-width: 0; }
+.v2-gestao .g-funcoes > div:first-child { border-left: none; padding-left: 0; }
+.v2-gestao .g-funcoes dt { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+.v2-gestao .g-funcoes dd {
+  display: flex; align-items: baseline; gap: 7px; margin: 4px 0 0;
+  font-size: 13.5px; line-height: 1.45; color: var(--ink-soft);
+}
+.v2-gestao .g-funcoes dd::before {
+  content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--aura); transform: translateY(-1px);
+}
+.v2-gestao .g-funcoes .falta dd { color: var(--danger); font-weight: 700; }
+.v2-gestao .g-funcoes .falta dd::before { background: var(--danger); }
+
+/* ── Prompts, um a um ────────────────────────────────── */
+.v2-gestao .g-slots { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.v2-gestao .g-slot {
+  display: grid; grid-template-columns: var(--g-num) minmax(0, 1fr) auto; column-gap: 16px; align-items: center;
+  padding: 16px 0; border-top: 1px solid var(--line);
+}
+.v2-gestao .g-slots .g-slot:first-child { border-top-color: var(--line-strong); }
+.v2-gestao .g-slot-num {
+  align-self: start; font-size: 22px; font-weight: 300; line-height: 1.1;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--aura-ink);
+}
+.v2-gestao .g-slot-info { min-width: 0; }
+.v2-gestao .g-slot-info .prompts-ajuda { margin-top: 3px; max-width: 70ch; }
+.v2-gestao .g-slot-nome { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.v2-gestao .g-slot-nome b { font-size: 16px; font-weight: 800; color: var(--ink); }
+.v2-gestao .g-slot-estado {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  font-size: 13px; font-weight: 700; color: var(--ink-faint);
+}
+.v2-gestao .g-slot-estado::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px);
+  border: 1.5px solid currentColor;
+}
+.v2-gestao .g-slot-estado.ok { color: var(--aura-ink); }
+.v2-gestao .g-slot-estado.ok::before { background: var(--aura); border-color: var(--aura); }
+.v2-gestao .g-slot-estado.falta { color: var(--danger); }
+.v2-gestao .g-slot-estado.falta::before { background: var(--danger); border-color: var(--danger); }
+.v2-gestao .g-slot .prompt-problema { font-weight: 700; }
+
+/* ── Documentação ────────────────────────────────────── */
+.v2-gestao .g-docs {
+  display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 56px; align-items: start;
+  max-width: 1120px;
+}
+.v2-gestao .g-docs-indice {
+  position: sticky; top: 24px;
+  border-top: 2px solid var(--ink); padding-top: 14px;
+}
+.v2-gestao .g-docs-rotulo {
+  font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-faint); margin-bottom: 8px;
+}
+.v2-gestao .g-abas { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.v2-gestao .g-aba {
+  display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); align-items: baseline;
+  width: 100%; min-height: var(--tap); padding: 11px 8px 11px 12px; margin: 0;
+  background: none; border: none; border-bottom: 1px solid var(--line); border-radius: 0;
+  font: inherit; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: left;
+  color: var(--ink-soft); cursor: pointer; transition: color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.v2-gestao .g-aba:hover { color: var(--ink); background: var(--surface-2); }
+.v2-gestao .g-aba:focus-visible { outline-offset: -2px; }
+.v2-gestao .g-aba.ativa { color: var(--ink); font-weight: 800; box-shadow: inset 3px 0 0 var(--brand); }
+.v2-gestao .g-aba-num {
+  font-size: 15px; font-weight: 300; font-variant-numeric: tabular-nums; color: var(--ink-faint);
+}
+.v2-gestao .g-aba.ativa .g-aba-num { color: var(--aura-ink); font-weight: 600; }
+
+.v2-gestao .g-pacote-info {
+  display: flex; flex-direction: column; gap: 2px; margin-top: 20px;
+  font-size: 13px; color: var(--ink-faint);
+}
+.v2-gestao .g-pacote-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); font-weight: 700; }
+.v2-gestao .g-pacote-info .btn { margin-top: 10px; align-self: flex-start; white-space: normal; text-align: left; }
+
+.v2-gestao .g-doc.material {
+  max-width: 46rem; margin: 0; padding: 24px 0 8px;
+  background: none; border: none; border-radius: 0; box-shadow: none;
+  border-top: 2px solid var(--ink);
+}
+.v2-gestao .g-doc:focus-visible { outline-offset: 6px; }
+
+.v2-gestao .g-vazio-bloco {
+  max-width: 860px; padding-top: 22px; border-top: 2px solid var(--ink);
+}
+.v2-gestao .g-vazio-bloco h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+.v2-gestao .g-vazio-bloco p { margin: 0 0 18px; max-width: 60ch; font-size: 15.5px; line-height: 1.6; color: var(--ink-soft); }
+
+/* ── Telas médias ────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .v2-gestao .g-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2-gestao .g-form-acao { grid-column: 1 / -1; padding-top: 0; }
+  .v2-gestao .g-funcoes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .v2-gestao .g-funcoes > div:nth-child(3n + 1) { border-left: none; padding-left: 0; }
+  .v2-gestao .g-funcoes > div:nth-child(n + 4) { border-top: 1px solid var(--line); }
+
+  /* A tabela dos compradores tem colunas demais para a largura: vira linhas. */
+  .v2-gestao .g-tabela-compradores thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .v2-gestao .g-tabela-compradores,
+  .v2-gestao .g-tabela-compradores tbody { display: block; }
+  .v2-gestao .g-tabela-compradores tr {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px;
+    padding: 14px 0; border-top: 1px solid var(--line);
+  }
+  .v2-gestao .g-tabela-compradores tr:first-child { border-top-color: var(--line-strong); }
+  .v2-gestao .g-tabela-compradores tr:last-child { border-bottom: 1px solid var(--line); }
+  .v2-gestao .g-tabela-compradores td { display: block; padding: 0; border: none; text-align: left; }
+  .v2-gestao .g-tabela-compradores .g-quem { flex: 1 1 100%; margin-bottom: 4px; }
+  .v2-gestao .g-tabela-compradores .g-arquivo { flex: 1 1 100%; }
+  .v2-gestao .g-tabela-compradores .g-acoes { flex: 1 1 100%; margin-top: 6px; }
+}
+
+@media (max-width: 900px) {
+  .v2-gestao .g-docs { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .v2-gestao .g-docs-indice { position: static; }
+  .v2-gestao .g-abas { flex-direction: row; overflow-x: auto; border-top: none; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+  .v2-gestao .g-aba {
+    width: auto; flex: none; white-space: nowrap; grid-template-columns: auto auto; column-gap: 8px;
+    padding: 10px 14px; border-bottom: 2px solid transparent;
+  }
+  .v2-gestao .g-aba:first-child { padding-left: 2px; }
+  .v2-gestao .g-aba:hover { background: none; }
+  .v2-gestao .g-aba.ativa { box-shadow: none; border-bottom-color: var(--brand); }
+  .v2-gestao .g-pacote-info { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 14px; }
+  .v2-gestao .g-pacote-info .btn { margin-top: 4px; }
+  .v2-gestao .g-doc.material { padding-top: 8px; border-top: none; }
+}
+
+/* ── Celular ─────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .v2-gestao { --g-num: 2.25rem; }
+  .v2-gestao .g-secao { margin-top: 36px; }
+  .v2-gestao .g-form { grid-template-columns: minmax(0, 1fr); }
+  .v2-gestao .g-form-acao .btn { width: 100%; }
+  .v2-gestao .g-bloco > .btn { width: 100%; white-space: normal; }
+  .v2-gestao .g-bloco-texto { min-width: 0; }
+
+  .v2-gestao .g-funcoes { grid-template-columns: minmax(0, 1fr); }
+  .v2-gestao .g-funcoes > div {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline;
+    padding: 12px 0; border-left: none; border-top: 1px solid var(--line);
+  }
+  .v2-gestao .g-funcoes > div:first-child { border-top: none; }
+  .v2-gestao .g-funcoes dd { margin: 0; justify-content: flex-end; text-align: right; }
+
+  /* Contas: cada conta vira um bloco curto. */
+  .v2-gestao .g-tabela-contas thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .v2-gestao .g-tabela-contas,
+  .v2-gestao .g-tabela-contas tbody { display: block; }
+  .v2-gestao .g-tabela-contas tr {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px;
+    padding: 14px 0; border-top: 1px solid var(--line);
+  }
+  .v2-gestao .g-tabela-contas tr:first-child { border-top-color: var(--line-strong); }
+  .v2-gestao .g-tabela-contas tr:last-child { border-bottom: 1px solid var(--line); }
+  .v2-gestao .g-tabela-contas td { display: block; padding: 0; border: none; text-align: left; }
+  .v2-gestao .g-tabela-contas .g-quem { flex: 1 1 100%; margin-bottom: 4px; }
+  .v2-gestao .g-tabela-contas .g-papel,
+  .v2-gestao .g-tabela-contas .g-data { font-size: 14px; }
+  .v2-gestao .g-tabela-contas .g-acoes { flex: 1 1 100%; margin-top: 8px; }
+  .v2-gestao .g-acoes-linha { display: flex; }
+
+  .v2-gestao .g-slot { grid-template-columns: var(--g-num) minmax(0, 1fr); row-gap: 10px; }
+  .v2-gestao .g-slot > .btn { grid-column: 2; justify-self: start; }
+  .v2-gestao .g-slot-num { font-size: 19px; }
+}
+
+/* ── Dedo: 44 px ─────────────────────────────────────── */
+@media (pointer: coarse) {
+  .v2-gestao .g-formato > summary { min-height: var(--tap); }
+}
