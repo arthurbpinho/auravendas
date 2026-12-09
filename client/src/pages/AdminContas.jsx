@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { dataHora } from './Conversas';
-import '../ux/v2_gestao.css';
 
 // Contas da demonstração. Sem cadastro público: o gestor cria cada acesso.
 export default function AdminContas({ user }) {
@@ -58,11 +57,9 @@ export default function AdminContas({ user }) {
   }
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const gestores = lista.filter((u) => u.role === 'admin').length;
-  const vendedores = lista.length - gestores;
 
   return (
-    <div className="v2-gestao">
+    <div>
       <div className="page-header">
         <div className="eyebrow">Gestão</div>
         <h2><span className="accent">Contas</span></h2>
@@ -73,23 +70,20 @@ export default function AdminContas({ user }) {
       {error && <div className="alert error" role="alert">{error}</div>}
       {aviso && <div className="alert" role="status">{aviso}</div>}
 
-      <section className="g-secao" aria-labelledby="g-nova">
-        <div className="g-secao-topo">
-          <h3 id="g-nova">Nova conta</h3>
-        </div>
-        <form className="g-form" onSubmit={criar}>
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>Nova conta</h3>
+        <form className="admin-form" onSubmit={criar}>
           <div className="form-group">
             <label htmlFor="nome">Nome</label>
-            <input id="nome" value={form.name} onChange={set('name')} autoComplete="off" required />
+            <input id="nome" value={form.name} onChange={set('name')} required />
           </div>
           <div className="form-group">
             <label htmlFor="usuario">Usuário</label>
-            <input id="usuario" value={form.username} onChange={set('username')} autoCapitalize="none" autoComplete="off" spellCheck={false} required />
+            <input id="usuario" value={form.username} onChange={set('username')} autoCapitalize="none" required />
           </div>
           <div className="form-group">
             <label htmlFor="senha">Senha</label>
-            <input id="senha" type="text" value={form.password} onChange={set('password')} minLength={8} autoComplete="off" spellCheck={false} aria-describedby="senha-dica" required />
-            <small id="senha-dica" className="g-dica">Mínimo de 8 caracteres.</small>
+            <input id="senha" type="text" value={form.password} onChange={set('password')} minLength={8} required />
           </div>
           <div className="form-group">
             <label htmlFor="papel">Papel</label>
@@ -98,54 +92,41 @@ export default function AdminContas({ user }) {
               <option value="admin">Gestor</option>
             </select>
           </div>
-          <div className="g-form-acao">
+          <div>
             <button className="btn btn-primary" type="submit" disabled={salvando}>{salvando ? 'Criando…' : 'Criar conta'}</button>
           </div>
         </form>
-      </section>
+      </div>
 
-      <section className="g-secao" aria-labelledby="g-contas">
-        <div className="g-secao-topo">
-          <h3 id="g-contas">Contas</h3>
-          {carregou && lista.length > 0 && (
-            <span className="g-conta">
-              {vendedores} vendedor{vendedores === 1 ? '' : 'es'} · {gestores} gestor{gestores === 1 ? '' : 'es'}
-            </span>
-          )}
-        </div>
-
-        {!carregou ? (
-          <div className="carregando-linha" role="status"><span className="spinner spinner-sm" aria-hidden="true" /> Carregando…</div>
-        ) : lista.length === 0 ? (
-          <p className="g-vazio">Nenhuma conta ainda. Crie a primeira acima.</p>
-        ) : (
-          <table className="g-tabela g-tabela-contas">
-            <thead>
-              <tr><th scope="col">Conta</th><th scope="col">Papel</th><th scope="col">Criada em</th><th scope="col"><span className="g-oculto">Ações</span></th></tr>
-            </thead>
-            <tbody>
-              {lista.map((u) => (
-                <tr key={u.id}>
-                  <td className="g-quem">
-                    <b>{u.name}</b>
-                    <span className="g-usuario"><code>{u.username}</code>{u.id === user.id ? ' · você' : ''}</span>
-                  </td>
-                  <td className={u.role === 'admin' ? 'g-papel gestor' : 'g-papel'}>{u.role === 'admin' ? 'Gestor' : 'Vendedor'}</td>
-                  <td className="g-data">{dataHora(u.criadoEm)}</td>
-                  <td className="g-acoes">
-                    <div className="g-acoes-linha">
-                      <button className="btn btn-outline btn-sm" onClick={() => trocarSenha(u)}>Trocar senha</button>
-                      {u.id !== user.id ? (
-                        <button className="btn btn-sm g-excluir" onClick={() => excluir(u)} aria-label={`Excluir a conta ${u.username}`}>Excluir</button>
-                      ) : <span aria-hidden="true" />}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+        <table className="admin-table">
+          <thead>
+            <tr><th scope="col">Nome</th><th scope="col">Usuário</th><th scope="col">Papel</th><th scope="col">Criada em</th><th scope="col" aria-label="Ações" /></tr>
+          </thead>
+          <tbody>
+            {!carregou && (
+              <tr><td colSpan={5} role="status" style={{ textAlign: 'center', padding: '24px' }}><span className="spinner" aria-hidden="true" /> Carregando…</td></tr>
+            )}
+            {carregou && !lista.length && !error && (
+              <tr><td colSpan={5} style={{ textAlign: 'center', padding: '24px', color: 'var(--ink-soft)' }}>Nenhuma conta ainda. Crie a primeira acima.</td></tr>
+            )}
+            {lista.map((u) => (
+              <tr key={u.id}>
+                <td>{u.name}</td>
+                <td>{u.username}</td>
+                <td>{u.role === 'admin' ? 'Gestor' : 'Vendedor'}</td>
+                <td>{dataHora(u.criadoEm)}</td>
+                <td className="actions">
+                  <button className="btn btn-outline btn-sm" onClick={() => trocarSenha(u)}>Trocar senha</button>
+                  {u.id !== user.id && (
+                    <button className="btn btn-outline btn-sm" onClick={() => excluir(u)} aria-label={`Excluir a conta ${u.username}`}>Excluir</button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
